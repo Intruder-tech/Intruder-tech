@@ -1,0 +1,13 @@
+{
+  "name": "profile-readme-tiles",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": {
+    "@fontsource/onest": "5.3.2",
+    "@fontsource/unbounded": "5.3.1",
+    "fontkit": "3.1.1",
+    "marked": "18.4.2",
+    "simple-icons": "9.21.0"
+  }
+}
