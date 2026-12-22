@@ -359,84 +359,143 @@ const shield = (x, y, s, attrs) => `<path d="M${n(x)} ${n(y)}l${n(s * 0.5)} ${n(
 const HERO_TITLE = 'Network architect and software developer';
 const ROLE_BADGES = [['Open-source developer', '#4FD1A1'], ['Founding member', '#FFC857'], ['Core contributor', '#F7B8D6']];
 
-const ISO_C = 0.866, ISO_S = 0.5, SERVER = { W: 210, D: 110, G: 70, ox: 100, oy: 268, w: 384, h: 446 };
+const ISO_C = 0.866, ISO_S = 0.5, SERVER = { W: 210, D: 110, G: 56, ox: 100, oy: 268, w: 384, h: 446 };
 const isoPoly = (pts, attrs) => `<path d="M${pts.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z" ${attrs}/>`;
-linear('iso-sheen', [[0, '#FFFFFF', 0.09], [1, '#FFFFFF', 0]], 1, 1);
+// Light comes from the top left: tops catch it, fronts fall off downwards, sides sit in shade.
+linear('iso-sheen', [[0, '#FFFFFF', 0.1], [1, '#FFFFFF', 0]], 1, 1);
+linear('iso-front', [[0, '#FFFFFF', 0.06], [1, '#000000', 0.3]], 0, 1);
+linear('iso-side', [[0, '#000000', 0.15], [1, '#000000', 0.42]], 1, 0);
+linear('iso-ao', [[0, '#000000', 0.5], [0.55, '#000000', 0.12], [1, '#000000', 0]], 1, 1);
+linear('ihs', [[0, '#EEEAF2'], [0.45, '#BDB7C7'], [1, '#85808F']], 1, 1);
+linear('copper', [[0, '#F6BE8A'], [0.5, '#C9712F'], [1, '#7C3B14']], 1, 1);
+linear('carrier', [[0, '#45414E'], [1, '#25222B']], 0, 1);
+linear('latch', [[0, '#B4AEBD'], [1, '#55505E']], 0, 1);
+linear('blade', [[0, '#7A7584'], [1, '#3A3642']], 1, 1);
+DEFS.set('fx-soft', '<filter id="fx-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>');
+DEFS.set('fx-floor', '<filter id="fx-floor" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>');
+DEFS.set('fx-led', '<filter id="fx-led" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>');
+DEFS.set('fx-brush', '<filter id="fx-brush" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.2 -0.45"/><feComposite in2="SourceAlpha" operator="in"/></filter>');
+
 /** An exploded rack server in isometric: storage chassis, compute board, cooling and lid, pulled apart along guide lines. */
 const serverArt = (ox, oy) => {
   const { W, D, G } = SERVER, k = ISO_C;
   const p = (u, v, z) => [ox + (u - v) * k, oy + (u + v) * ISO_S - z];
-  // Face transforms: draw in the face's own (across, down) units.
-  const topM = (z) => `matrix(${k} ${ISO_S} ${-k} ${ISO_S} ${n(ox)} ${n(oy - z)})`;
-  const frontM = (z) => `matrix(${k} ${ISO_S} 0 1 ${n(ox - k * D)} ${n(oy + ISO_S * D - z)})`;
-  const sideM = (z) => `matrix(${-k} ${ISO_S} 0 1 ${n(ox + k * W)} ${n(oy + ISO_S * W - z)})`;
-  const slab = (zb, T, [top, front, side]) => {
-    const z1 = zb + T, [a, b, c] = [p(0, D, z1), p(W, D, z1), p(W, 0, z1)], fb = p(W, D, zb);
-    return isoPoly([a, b, fb, p(0, D, zb)], `fill="${front}"`)
-      + isoPoly([c, b, fb, p(W, 0, zb)], `fill="${side}"`)
-      + isoPoly([p(0, 0, z1), c, b, a], `fill="${top}"`) + isoPoly([p(0, 0, z1), c, b, a], 'fill="url(#iso-sheen)"')
-      // Machined edges catch the light.
-      + `<path d="M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}L${n(c[0])} ${n(c[1])}" fill="none" stroke="#FFFFFF" stroke-opacity=".28" stroke-width=".9"/>`
-      + `<path d="M${n(b[0])} ${n(b[1])}V${n(fb[1])}" stroke="#FFFFFF" stroke-opacity=".12"/>`;
+  const at = (u, v, z) => p(u, v, z).map(n).join(' ');
+  // Face transforms: draw on a face in its own units, from the given corner.
+  const topAt = (u, v, z) => `matrix(${k} ${ISO_S} ${-k} ${ISO_S} ${at(u, v, z)})`;
+  const frontAt = (u, v, z) => `matrix(${k} ${ISO_S} 0 1 ${at(u, v, z)})`;
+  const sideAt = (u, v, z) => `matrix(${-k} ${ISO_S} 0 1 ${at(u, v, z)})`;
+  /** A solid box: front (facing +v), side (facing +u) and top, each shaded. */
+  const box = (u0, v0, z0, du, dv, dz, [top, front, side], edge = 0.26) => {
+    const u1 = u0 + du, v1 = v0 + dv, z1 = z0 + dz;
+    const f = [p(u0, v1, z1), p(u1, v1, z1), p(u1, v1, z0), p(u0, v1, z0)], s = [p(u1, v0, z1), p(u1, v1, z1), p(u1, v1, z0), p(u1, v0, z0)];
+    const t = [p(u0, v0, z1), p(u1, v0, z1), p(u1, v1, z1), p(u0, v1, z1)];
+    return isoPoly(f, `fill="${front}"`) + isoPoly(f, 'fill="url(#iso-front)"') + isoPoly(s, `fill="${side}"`) + isoPoly(s, 'fill="url(#iso-side)"')
+      + isoPoly(t, `fill="${top}"`) + isoPoly(t, 'fill="url(#iso-sheen)"')
+      + (edge ? `<path d="M${at(u0, v1, z1)}L${at(u1, v1, z1)}L${at(u1, v0, z1)}M${at(u1, v1, z1)}L${at(u1, v1, z0)}" fill="none" stroke="#FFFFFF" stroke-opacity="${edge}" stroke-width=".8" stroke-linejoin="round"/>` : '');
   };
-  const z = { st: 0, cp: 26 + G, co: 31 + 2 * G, lid: 43 + 3 * G };
+  /** A soft contact shadow under something standing on a surface at height z. */
+  const contact = (u0, v0, du, dv, z, op = 0.55) => isoPoly([p(u0 - 1, v0 + 2, z), p(u0 + du + 3, v0 + 2, z), p(u0 + du + 3, v0 + dv + 3, z), p(u0 - 1, v0 + dv + 3, z)], `fill="#000000" fill-opacity="${op}" filter="url(#fx-soft)"`);
+  const brushed = (u, v, z, du, dv, op = 0.07) => `<rect transform="${topAt(u, v, z)}" width="${du}" height="${dv}" fill="#FFFFFF" opacity="${op}" filter="url(#fx-brush)"/>`;
+  const occlusion = (z) => `<rect transform="${topAt(0, 0, z)}" width="${W}" height="${D}" fill="url(#iso-ao)"/>`;
+  const screw = (x, y, r = 1.6) => `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#latch)"/><path d="M${n(x - r * 0.55)} ${y}h${n(r * 1.1)}M${x} ${n(y - r * 0.55)}v${n(r * 1.1)}" stroke="#2A2730" stroke-width="${n(r * 0.3)}"/>`;
+  const led = (x, y, c, r = 1.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" filter="url(#fx-led)"/>`;
+
+  const z = { st: 0, cp: 26 + G, co: 26 + G + 18 + G, lid: 26 + G + 18 + G + 34 + G };
+  const metal = ['#3A3642', '#2A2731', '#1E1C23'], dark = ['#24212A', '#19171D', '#121015'];
+
+  // Storage: the chassis, eight hot-swap carriers with mesh fronts, latches and status lights, vents and rails on the side.
+  const leds = ['#4FD1A1', '#4FD1A1', C.orchid, '#4FD1A1', '#8FB4FF', '#4FD1A1', '#4FD1A1', '#FFC857'];
+  const bays = Array.from({ length: 8 }, (_, i) => {
+    const x = 11 + i * 23.6, holes = Array.from({ length: 15 }, (_, h) => `<circle cx="${n(x + 4 + (h % 5) * 2.6)}" cy="${n(6.5 + Math.floor(h / 5) * 2.8)}" r=".8" fill="#08070A"/>`).join('');
+    return `<rect x="${n(x - 1)}" y="2" width="23.5" height="22.5" rx="1" fill="#09080B"/><rect x="${n(x)}" y="3" width="21.5" height="20" rx="1.2" fill="url(#carrier)"/>${holes}`
+      + `<rect x="${n(x + 2)}" y="16" width="17.5" height="4.5" rx="1.5" fill="url(#latch)"/><path d="M${n(x + 3)} 16.6h15.5" stroke="#FFFFFF" stroke-opacity=".5" stroke-width=".5"/>${led(n(x + 18), 6, leds[i], 1.3)}${led(n(x + 18), 10.5, i % 3 ? '#4FD1A1' : '#FFC857', 0.9)}`;
+  }).join('');
+  const storage = box(0, 0, 0, W, D, 26, metal) + brushed(0, 0, 26, W, D) + occlusion(26)
+    + `<g transform="${frontAt(0, D, 26)}"><rect x="0" y="0" width="8" height="26" fill="url(#latch)" opacity=".55"/><rect x="${W - 8}" y="0" width="8" height="26" fill="url(#latch)" opacity=".55"/>${screw(4, 6, 1.4)}${screw(4, 20, 1.4)}${screw(W - 4, 6, 1.4)}${screw(W - 4, 20, 1.4)}${bays}</g>`
+    + `<g transform="${sideAt(W, 0, 26)}">${Array.from({ length: 12 }, (_, i) => `<rect x="${8 + i * 8}" y="4" width="5" height="9" rx="1.5" fill="#0B0A0D"/><rect x="${8 + i * 8}" y="12" width="5" height="1" fill="#FFFFFF" fill-opacity=".07"/>`).join('')}`
+    + `<path d="M4 17.5H${D - 4}" stroke="#000000" stroke-opacity=".5" stroke-width="1.6"/><path d="M4 19H${D - 4}" stroke="#FFFFFF" stroke-opacity=".08"/>${screw(10, 22.5, 1.1)}${screw(D / 2, 22.5, 1.1)}${screw(D - 10, 22.5, 1.1)}</g>`;
+
+  // Compute: the board, two processors under brushed heat spreaders, upright memory, power stages, capacitors and slots.
+  const zb = z.cp + 4, cpus = [[64, 50], [150, 50]];
+  const items = [];
+  for (const [cu, cv] of cpus) {
+    items.push([cu + cv, contact(cu - 17, cv - 17, 34, 34, zb, 0.4) + box(cu - 17, cv - 17, zb, 34, 34, 3, ['url(#ihs)', '#8E8898', '#6E6978'], 0.45) + brushed(cu - 17, cv - 17, zb + 3, 34, 34, 0.12)
+      + `<g transform="${topAt(cu - 17, cv - 17, zb + 3)}"><rect x="4" y="4" width="26" height="26" rx="1" fill="none" stroke="#FFFFFF" stroke-opacity=".25" stroke-width=".5"/></g>`]);
+    for (const du of [-31, -27, -23, 22, 26, 30]) {
+      const u = cu + du;
+      items.push([u + 25 + 1, contact(u, 25, 2.6, 50, zb, 0.5) + box(u, 25, zb, 2.6, 50, 14, ['#2B2833', '#1A181F', '#22202A'], 0.18)
+        + `<g transform="${sideAt(u + 2.6, 25, zb + 14)}"><rect x="5" y="2.5" width="40" height="7" rx=".6" fill="#3B3746"/><rect x="5" y="2.5" width="14" height="7" fill="${C.orchid}" fill-opacity=".55"/><rect x="2" y="12" width="46" height="2" fill="#C9A24A"/></g>`]);
+    }
+  }
+  for (let i = 0; i < 8; i++) items.push([36 + i * 9 + 82, contact(36 + i * 9, 82, 6, 6, zb, 0.5) + box(36 + i * 9, 82, zb, 6, 6, 5, ['#5A5663', '#3A3642', '#2C2933'], 0.2)]);
+  for (let i = 0; i < 7; i++) {
+    const [x, y] = p(124 + i * 11, 96, zb), r = 2.6;
+    items.push([124 + i * 11 + 96 + 2, `<rect x="${n(x - r)}" y="${n(y - 6)}" width="${2 * r}" height="6" fill="#6E6978"/><rect x="${n(x - r)}" y="${n(y - 6)}" width="${n(r * 0.8)}" height="6" fill="#FFFFFF" fill-opacity=".18"/><ellipse cx="${n(x)}" cy="${n(y - 6)}" rx="${r}" ry="${n(r * 0.55)}" fill="#B4AEBD"/><path d="M${n(x - 1.4)} ${n(y - 6)}h2.8" stroke="#5A5663" stroke-width=".6"/>`]);
+  }
+  for (const v of [94, 101]) items.push([16 + v, box(16, v, zb, 92, 3.5, 4, ['#1A181F', '#111014', '#0D0C10'], 0.12)]);
+  items.sort((a, b) => a[0] - b[0]);
+  const [ox2, oy2] = p(150, 50, zb + 3);
+  const compute = box(0, 0, z.cp, W, D, 4, ['#3D1E4B', '#2B1535', '#200F28'], 0.22) + occlusion(zb)
+    + `<g transform="${topAt(0, 0, zb)}"><path d="M10 14H44V30M86 14H120V30M180 14H200V60M14 74H38L46 82M110 90H200M190 70H204" fill="none" stroke="${C.orchid}" stroke-opacity=".35" stroke-width=".8"/>`
+    + [[9, 9], [W - 9, 9], [9, D - 9], [W - 9, D - 9]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.2" fill="#C9A24A"/><circle cx="${x}" cy="${y}" r="1.7" fill="#120A16"/>`).join('')
+    + cpus.map(([cu, cv]) => `<rect x="${cu - 23}" y="${cv - 23}" width="46" height="46" rx="2" fill="#1C1022" stroke="#B4AEBD" stroke-opacity=".45" stroke-width=".8"/>`).join('') + '</g>'
+    + items.map(([, s]) => s).join('')
+    + `<circle cx="${n(ox2)}" cy="${n(oy2)}" r="34" fill="url(#halo)"/><circle cx="${n(ox2)}" cy="${n(oy2)}" r="7" fill="url(#orb)"/>`;
+
+  // Cooling: a tray, finned heatsinks with copper heat pipes over the processors, and a wall of six fans in front.
+  const zc = z.co + 4, cool = [];
+  for (const [cu] of cpus) {
+    const u0 = cu - 22;
+    cool.push([u0 + 30, contact(u0, 30, 44, 40, zc) + box(u0, 30, zc, 44, 40, 20, ['#9A95A3', '#6E6978', '#56515F'], 0.35)
+      + `<g transform="${topAt(u0, 30, zc + 20)}">${Array.from({ length: 14 }, (_, i) => `<rect x="${n(1.2 + i * 3.1)}" y="0" width="1.5" height="40" fill="#D4CFDB"/><rect x="${n(2.7 + i * 3.1)}" y="0" width="1.6" height="40" fill="#3F3B48"/>`).join('')}`
+      + `<path d="M8 40V12Q8 5 15 5H29Q36 5 36 12V40" fill="none" stroke="url(#copper)" stroke-width="3.2" stroke-linecap="round"/><path d="M14 40V16Q14 11 19 11H25Q30 11 30 16V40" fill="none" stroke="url(#copper)" stroke-width="3.2" stroke-linecap="round"/></g>`
+      + `<g transform="${frontAt(u0, 70, zc + 20)}">${Array.from({ length: 14 }, (_, i) => `<rect x="${n(1.2 + i * 3.1)}" y="0" width="1.5" height="20" fill="#B9B3C4"/>`).join('')}${[8, 14, 30, 36].map((x) => `<circle cx="${x}" cy="17" r="1.7" fill="url(#copper)"/>`).join('')}</g>`]);
+  }
+  const fan = (u0) => {
+    const c = 15.5, blades = Array.from({ length: 7 }, (_, i) => `<path transform="rotate(${i * 51.4} ${c} ${c})" d="M${c} ${c}C${c + 2} ${c - 6} ${c + 9} ${c - 9} ${c + 12} ${c - 5}C${c + 8} ${c - 3} ${c + 4} ${c} ${c} ${c}Z" fill="url(#blade)"/>`).join('');
+    return contact(u0, 80, 31, 24, zc, 0.5) + box(u0, 80, zc, 31, 24, 31, ['#2E2B35', '#1F1D24', '#18161C'], 0.2)
+      + `<g transform="${frontAt(u0, 104, zc + 31)}"><circle cx="${c}" cy="${c}" r="14" fill="#070609"/>${blades}<circle cx="${c}" cy="${c}" r="4.6" fill="url(#latch)"/><circle cx="${c}" cy="${c}" r="2.4" fill="${C.orchid}" fill-opacity=".8"/>`
+      + `<g fill="none" stroke="#8E8996" stroke-opacity=".55" stroke-width=".45"><circle cx="${c}" cy="${c}" r="13.5"/><circle cx="${c}" cy="${c}" r="9.5"/><circle cx="${c}" cy="${c}" r="5.6"/><path d="M${c} 2V29M2 ${c}H29"/></g>`
+      + [[3, 3], [28, 3], [3, 28], [28, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#0B0A0D"/>`).join('') + '</g>'
+      + `<g transform="${topAt(u0, 80, zc + 31)}"><rect x="11" y="3" width="9" height="4" rx="1" fill="#0E0D11"/><rect x="12" y="4" width="2" height="2" fill="#C9A24A"/><rect x="16" y="4" width="2" height="2" fill="#C9A24A"/></g>`;
+  };
+  for (let i = 0; i < 6; i++) cool.push([5 + i * 33.5 + 80, fan(5 + i * 33.5)]);
+  cool.sort((a, b) => a[0] - b[0]);
+  const cooling = box(0, 0, z.co, W, D, 4, metal, 0.24) + brushed(0, 0, zc, W, D) + occlusion(zc) + cool.map(([, s]) => s).join('');
+
+  // Lid: brushed steel, a perforated grille over the fans, a seam, an etched nameplate, a status window and screws.
+  const zl = z.lid + 5, holes = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 31; c++) { const x = n(10 + c * 6.3 + (r % 2) * 3.15), y = 76 + r * 7; holes.push(`<circle cx="${x}" cy="${n(y + 0.6)}" r="1.6" fill="#FFFFFF" fill-opacity=".1"/><circle cx="${x}" cy="${y}" r="1.6" fill="#08070A"/>`); }
+  const lid = box(0, 0, z.lid, W, D, 5, ['#4A4653', '#36333E', '#2A2731'], 0.34) + brushed(0, 0, zl, W, D, 0.1)
+    + `<g transform="${topAt(0, 0, zl)}"><path d="M6 64H${W - 6}" stroke="#000000" stroke-opacity=".45"/><path d="M6 65H${W - 6}" stroke="#FFFFFF" stroke-opacity=".08"/>${holes.join('')}`
+    + `<rect x="14" y="14" width="78" height="28" rx="2" fill="url(#ihs)" opacity=".85"/><rect x="14" y="14" width="78" height="28" rx="2" fill="none" stroke="#000000" stroke-opacity=".35"/>`
+    + text('intruder-r1', 20, 27, { f: 'monoBold', size: 9.5, fill: '#2A2731' }) + text('rack server', 20, 37, { f: 'mono', size: 6.5, fill: '#4A4653' })
+    + `<path d="${Array.from({ length: 14 }, (_, i) => `M${72 + i * 1.3 + (i % 3) * 0.5} 30v8`).join('')}" stroke="#2A2731" stroke-width=".7"/>`
+    + `<rect x="${W - 50}" y="20" width="34" height="8" rx="4" fill="#0B0A0D"/>${led(W - 42, 24, '#4FD1A1', 1.6)}${led(W - 35, 24, C.orchid, 1.2)}${led(W - 28, 24, '#4FD1A1', 1.2)}`
+    + [[7, 7], [W - 7, 7], [7, D - 7], [W - 7, D - 7], [W / 2, 7], [W / 2, D - 7]].map(([x, y]) => screw(x, y, 2)).join('') + '</g>'
+    + `<g transform="${frontAt(0, D, zl)}"><path d="M8 2.5H${W - 8}" stroke="#000000" stroke-opacity=".45"/></g>`;
+
   const layers = [
-    { name: 'Storage', note: '8 drive bays', zb: z.st, T: 26, c: ['#2E2A35', '#24212A', '#1A181F'] },
-    { name: 'Compute', note: '2 sockets', zb: z.cp, T: 5, c: ['#4A2459', '#3A1C46', '#2C1536'] },
-    { name: 'Cooling', note: '6 fans', zb: z.co, T: 12, c: ['#34303C', '#2A2731', '#201E26'] },
-    { name: 'Lid', note: 'Vented cover', zb: z.lid, T: 6, c: ['#3E3A47', '#2F2C37', '#24222A'] },
+    { name: 'Storage', note: '8 drive bays', zb: z.st, mid: 13, svg: storage },
+    { name: 'Compute', note: '2 sockets', zb: z.cp, mid: 9, svg: compute },
+    { name: 'Cooling', note: '6 fans', zb: z.co, mid: 17, svg: cooling },
+    { name: 'Lid', note: 'Vented cover', zb: z.lid, mid: 3, svg: lid },
   ];
-  const leds = ['#4FD1A1', C.orchid, '#4FD1A1', '#8FB4FF', '#4FD1A1', C.orchid, '#4FD1A1', '#FFC857'];
-  const screws = (pts, r = 1.6) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#8E8996"/><circle cx="${x}" cy="${y}" r="${r * 0.45}" fill="#3A3640"/>`).join('');
-  const fan = (cx, cy) => `<rect x="${cx - 15}" y="${cy - 15}" width="30" height="30" rx="3" fill="#1C1A21" stroke="#FFFFFF" stroke-opacity=".1"/><circle cx="${cx}" cy="${cy}" r="13" fill="#0F0E12"/>`
-    + Array.from({ length: 5 }, (_, i) => `<path transform="rotate(${i * 72 + 15} ${cx} ${cy})" d="M${cx} ${cy}c3-4 9-6 12-3c-3 2-7 3-12 3Z" fill="#5E5966"/>`).join('')
-    + `<circle cx="${cx}" cy="${cy}" r="4" fill="#8E8996"/><circle cx="${cx}" cy="${cy}" r="1.6" fill="${C.orchid}"/>` + screws([[cx - 12, cy - 12], [cx + 12, cy - 12], [cx - 12, cy + 12], [cx + 12, cy + 12]], 1);
-  const fins = (x0, y0, wd, ht) => `<rect x="${x0}" y="${y0}" width="${wd}" height="${ht}" rx="1.5" fill="#4A4652"/><path d="${Array.from({ length: Math.floor(wd / 3.2) }, (_, i) => `M${n(x0 + 2 + i * 3.2)} ${y0 + 2}V${y0 + ht - 2}`).join('')}" stroke="#25222A" stroke-width="1.2"/>`;
-  const detail = [
-    // Storage: rack ears, eight hot-swap bays with pull handles and status lights, side rails.
-    `<g transform="${frontM(26)}"><rect x="0" y="2" width="7" height="22" fill="#3A3642"/><rect x="${W - 7}" y="2" width="7" height="22" fill="#3A3642"/>${screws([[3.5, 7], [3.5, 19], [W - 3.5, 7], [W - 3.5, 19]], 1.1)}`
-      + Array.from({ length: 8 }, (_, i) => { const x = 11 + i * 24.2; return `<rect x="${n(x)}" y="4" width="21.5" height="18" rx="1.5" fill="#141218" stroke="#FFFFFF" stroke-opacity=".12"/><path d="${Array.from({ length: 4 }, (_, j) => `M${n(x + 3)} ${7 + j * 2.6}H${n(x + 13)}`).join('')}" stroke="#2E2B34" stroke-width="1.2"/><rect x="${n(x + 2.5)}" y="17" width="16" height="2.5" rx="1" fill="#5E5966"/><circle cx="${n(x + 17.5)}" cy="8" r="1.6" fill="${leds[i]}"/>`; }).join('') + '</g>'
-      + `<g transform="${sideM(26)}"><path d="M6 9H${D - 6}M6 17H${D - 6}" stroke="#000000" stroke-opacity=".45" stroke-width="1.4"/><path d="M6 10H${D - 6}" stroke="#FFFFFF" stroke-opacity=".08"/>${screws([[12, 21], [D / 2, 21], [D - 12, 21]], 1)}</g>`,
-    // Compute: the board with mounting holes, two sockets, DIMMs, VRM chokes, capacitors and traces.
-    `<g transform="${topM(z.cp + 5)}"><rect x="5" y="5" width="${W - 10}" height="${D - 10}" rx="3" fill="#3B1D49"/>`
-      + `<path d="M14 30H70V62M26 92H62L74 80M190 18V40H150M130 98H200M14 60H40" fill="none" stroke="${C.orchid}" stroke-opacity=".4" stroke-width=".9"/>`
-      + screws([[12, 12], [W - 12, 12], [12, D - 12], [W - 12, D - 12]], 2)
-      + [[96, 74], [164, 74]].map(([cx, cy]) => `<rect x="${cx - 21}" y="${cy - 21}" width="42" height="42" rx="2" fill="#26122F" stroke="#B7B1C2" stroke-opacity=".5"/><rect x="${cx - 15}" y="${cy - 15}" width="30" height="30" rx="2.5" fill="#CFC9D8"/><rect x="${cx - 15}" y="${cy - 15}" width="30" height="30" rx="2.5" fill="url(#iso-sheen)"/>`).join('')
-      + [124, 128.5, 133, 137.5, 186, 190.5, 195, 199.5].map((x) => `<rect x="${x}" y="52" width="3" height="48" rx=".8" fill="#14101A"/><rect x="${x + .4}" y="56" width="2.2" height="40" fill="#8FB4FF" fill-opacity=".55"/>`).join('')
-      + Array.from({ length: 7 }, (_, i) => `<rect x="${78 + i * 8}" y="40" width="6" height="6" rx="1" fill="#5E5966"/>`).join('')
-      + Array.from({ length: 6 }, (_, i) => `<circle cx="${22 + i * 8}" cy="${D - 20}" r="2.6" fill="#8E8996"/><circle cx="${22 + i * 8}" cy="${D - 20}" r="1" fill="#2C2731"/>`).join('')
-      + '</g>',
-    // Cooling: a wall of six fans at the front, finned heatsinks behind it, a perforated shroud.
-    `<g transform="${topM(z.co + 12)}"><rect x="5" y="5" width="${W - 10}" height="${D - 10}" rx="2" fill="#29262F"/>${fins(70, 18, 52, 42)}${fins(140, 18, 52, 42)}`
-      + Array.from({ length: 6 }, (_, i) => fan(22 + i * 33.2, 82)).join('') + '</g>'
-      + `<g transform="${frontM(z.co + 12)}"><path d="${Array.from({ length: 40 }, (_, i) => `M${n(10 + i * 4.8)} 4.5v3`).join('')}" stroke="#000000" stroke-opacity=".55" stroke-width="1.6"/></g>`,
-    // Lid: a perforated grille over the fans, a seam, a nameplate and screws.
-    `<g transform="${topM(z.lid + 6)}"><path d="M8 58H${W - 8}" stroke="#000000" stroke-opacity=".35"/><path d="M8 59H${W - 8}" stroke="#FFFFFF" stroke-opacity=".06"/>`
-      + Array.from({ length: 4 }, (_, r) => Array.from({ length: 30 }, (_, c) => `<circle cx="${n(14 + c * 6.3 + (r % 2) * 3.1)}" cy="${n(72 + r * 7.5)}" r="1.5" fill="#000000" fill-opacity=".5"/>`).join('')).join('')
-      + `<rect x="14" y="16" width="74" height="24" rx="2" fill="#2A2731" stroke="#FFFFFF" stroke-opacity=".12"/>` + text('intruder-r1', 21, 32, { f: 'mono', size: 10.5, fill: '#B6B0C0' })
-      + `<rect x="${W - 46}" y="20" width="30" height="5" rx="2.5" fill="#1C1A21"/><circle cx="${W - 22}" cy="22.5" r="1.6" fill="#4FD1A1"/>`
-      + screws([[8, 8], [W - 8, 8], [8, D - 8], [W - 8, D - 8], [W / 2, 8]], 1.6) + '</g>'
-      + `<g transform="${frontM(z.lid + 6)}"><path d="M10 3H${W - 10}" stroke="#000000" stroke-opacity=".4"/></g>`,
-  ];
-  // The intruder: a glowing chip on the board.
-  const [cx, cy] = p(96, 74, z.cp + 5);
-  const orb = `<circle cx="${n(cx)}" cy="${n(cy)}" r="34" fill="url(#halo)"/><circle cx="${n(cx)}" cy="${n(cy)}" r="8" fill="url(#orb)"/>`;
-  // A soft shadow on the floor.
-  const sh = (d, op) => isoPoly([p(-d, -d, -6), p(W + d, -d, -6), p(W + d, D + d, -6), p(-d, D + d, -6)], `fill="#000000" fill-opacity="${op}"`);
+  // Guides run between each layer's top and the next layer's bottom, at the three near corners.
+  const tops = [26, z.cp + 4, z.co + 4];
   let guides = '', labels = '';
-  layers.slice(1).forEach((L, i) => {
-    const z0 = layers[i].zb + layers[i].T;
-    for (const [u, v] of [[0, D], [W, D], [W, 0]]) { const [x1, y1] = p(u, v, z0), [, y2] = p(u, v, L.zb); guides += `M${n(x1)} ${n(y1)}V${n(y2)}`; }
-  });
+  layers.slice(1).forEach((L, i) => { for (const [u, v] of [[0, D], [W, D], [W, 0]]) { const [x1, y1] = p(u, v, tops[i]), [, y2] = p(u, v, L.zb); guides += `M${n(x1)} ${n(y1)}V${n(y2)}`; } });
   layers.forEach((L) => {
-    const [x, y] = p(W, 0, L.zb + L.T / 2), lx = ox + k * W + 20;
+    const [x, y] = p(W, 0, L.zb + L.mid), lx = ox + k * W + 20;
     labels += `<circle cx="${n(x + 3)}" cy="${n(y)}" r="2" fill="${C.orchid}"/><path d="M${n(x + 6)} ${n(y)}H${n(lx - 6)}" stroke="${C.gray}" stroke-opacity=".55"/>`
       + text(L.name, lx, y - 1, { f: 'monoBold', size: 11.5, fill: '#D9D3E2' }) + text(L.note, lx, y + 14, { f: 'mono', size: 10, fill: '#8E8996' });
   });
+  const floor = isoPoly([p(-14, -6, -4), p(W + 10, -6, -4), p(W + 10, D + 14, -4), p(-14, D + 14, -4)], 'fill="#000000" fill-opacity=".55" filter="url(#fx-floor)"');
   // One moment of motion: the server comes apart on load.
   const style = '<style>@media (prefers-reduced-motion:no-preference){.L{animation:L 1.3s .3s cubic-bezier(.2,.8,.2,1) backwards}.gd{animation:gd .6s 1.4s backwards}}@keyframes L{from{transform:translateY(var(--dy))}}@keyframes gd{from{opacity:0}}</style>';
-  return style + sh(10, 0.18) + sh(2, 0.3) + `<g class="gd"><path d="${guides}" stroke="${C.orchid}" stroke-opacity=".45" stroke-dasharray="3 4"/>${labels}</g>`
-    + layers.map((L, i) => `<g class="L" style="--dy:${i * G}px">${slab(L.zb, L.T, L.c)}${detail[i]}${i === 1 ? orb : ''}</g>`).join('');
+  return style + floor + `<g class="gd"><path d="${guides}" stroke="${C.orchid}" stroke-opacity=".45" stroke-dasharray="3 4"/>${labels}</g>`
+    + layers.map((L, i) => `<g class="L" style="--dy:${n(L.zb - [0, 26, 26 + 18, 26 + 18 + 34][i])}px">${L.svg}</g>`).join('');
 };
 
 const heroTile = (w, phone) => {
@@ -567,45 +626,86 @@ const expertiseTile = (w) => {
 };
 
 
-/* Pebble has its own look, taken from its site: a near-black night, a heavy Figtree wordmark that fades from white into orchid, and an obsidian stone split by light. */
+/* Pebble has its own look, taken from its site: a near-black night, a heavy Figtree wordmark that fades from white into orchid, and an obsidian stone split by light, standing in still water. */
 const PB = { text: '#BDB6C4', soft: '#D9D3DE', dot: '#B65DBD', crack: '#E879F9' };
 radial('pb-glow', 0.62, 0.55, 0.55, [[0, '#B65DBD', 0.28], [0.5, '#6B2A72', 0.1], [1, '#1A1320', 0]]);
-radial('pb-pool', 0.5, 0.5, 0.5, [[0, '#E879F9', 0.4], [1, '#E879F9', 0]]);
-linear('pb-face', [[0, '#7A7680'], [1, '#2E2B33']], 0.4, 1);
-linear('pb-front', [[0, '#4D4953'], [1, '#141217']], 0.2, 1);
+radial('pb-pool', 0.5, 0.5, 0.5, [[0, '#E879F9', 0.45], [0.4, '#C026D3', 0.15], [1, '#C026D3', 0]]);
+radial('pb-spill', 0.5, 0.5, 0.5, [[0, '#F0ABFC', 0.5], [1, '#C026D3', 0]]);
+radial('pb-fog', 0.5, 0.5, 0.5, [[0, '#E9E4EE', 0.1], [1, '#E9E4EE', 0]]);
+radial('pb-vol', 0.3, 0.2, 0.9, [[0, '#FFFFFF', 0.16], [0.55, '#000000', 0], [1, '#000000', 0.5]]);
+linear('pb-face', [[0, '#8A8592'], [1, '#3E3A44']], 0.4, 1);
+linear('pb-front', [[0, '#504B57'], [1, '#141217']], 0.2, 1);
+linear('pb-side', [[0, '#2C2931'], [1, '#0E0D11']], 1, 1);
+linear('pb-water', [[0, '#050407', 0.55], [0.5, '#050407', 0.3], [1, '#050407', 0]], 0, 1);
+linear('pb-fade', [[0, '#FFFFFF', 0.75], [1, '#FFFFFF', 0]], 0, 1);
+linear('pb-leaf', [[0, '#7FA36A'], [1, '#2C4224']], 1, 1);
+// The stone's surface: noise lit as a relief, with a wet specular sheen, and edges roughened by the same noise.
+DEFS.set('pb-rock', '<filter id="pb-rock" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">'
+  + '<feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="9" result="edge"/><feDisplacementMap in="SourceGraphic" in2="edge" scale="4" xChannelSelector="R" yChannelSelector="G" result="shape"/>'
+  + '<feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="3" seed="4" result="n"/>'
+  + '<feDiffuseLighting in="n" surfaceScale="2.6" diffuseConstant="1" lighting-color="#D6D0DC" result="d"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>'
+  + '<feSpecularLighting in="n" surfaceScale="2.6" specularConstant=".75" specularExponent="32" lighting-color="#F3E8FF" result="s"><feDistantLight azimuth="225" elevation="48"/></feSpecularLighting>'
+  + '<feComposite in="d" in2="shape" operator="arithmetic" k1=".7" k3=".42" result="lit"/><feComposite in="s" in2="shape" operator="in" result="sh"/>'
+  + '<feComposite in="lit" in2="sh" operator="arithmetic" k2="1" k3=".38" result="o"/><feComposite in="o" in2="shape" operator="in"/></filter>');
+DEFS.set('pb-glowf', '<filter id="pb-glowf" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>');
+DEFS.set('pb-blur', '<filter id="pb-blur" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="1.6 2.6"/></filter>');
+DEFS.set('pb-haze', '<filter id="pb-haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>');
 const PEBBLE_LINE = 'Your developer identity, powered by GitHub.';
 const pebbleDesc = (w, y) => para(PROJECTS.Pebble, PAD, y, w, { f: 'pbSans', size: 15.5, lh: 23, fill: PB.text });
 
-/** The stone: three facets, glowing cracks, plants at its foot and its light in the water. */
-const pebbleStone = (cx, cy, R) => {
+/** The stone: faceted and textured, split by glowing cracks, with plants at its foot and its light mirrored in the water. */
+const pebbleStone = (cx, cy, R, w) => {
   const P = (pts) => pts.map(([x, y]) => `${n(cx + x * R)} ${n(cy + y * R)}`).join('L');
-  const top = [[-0.85, -0.55], [-0.55, -0.78], [-0.1, -0.64], [0.35, -0.38], [0.8, -0.12], [0.45, 0.04], [-0.2, -0.22], [-0.72, -0.32]];
-  const front = [[-0.72, -0.32], [-0.2, -0.22], [0.45, 0.04], [0.8, -0.12], [1, 0.24], [0.86, 0.5], [0.3, 0.6], [-0.4, 0.58], [-0.9, 0.36]];
-  const side = [[-0.85, -0.55], [-0.72, -0.32], [-0.9, 0.36], [-1, -0.08]];
-  const cracks = [[[-0.6, -0.74], [-0.5, -0.42], [-0.58, -0.12], [-0.44, 0.18], [-0.52, 0.56]], [[-0.05, -0.6], [0.14, -0.38], [0.38, -0.27], [0.5, -0.02]], [[0.72, -0.02], [0.62, 0.24], [0.74, 0.5]]];
-  const crackPath = cracks.map((c) => `M${P(c)}`).join('');
-  const leaf = (x, y, a) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="5" ry="2.2" transform="rotate(${a} ${n(x)} ${n(y)})" fill="#4F6B45"/>`;
-  const plant = (x0, y0, dx, hgt) => {
-    let s = `<path d="M${n(x0)} ${n(y0)}q${n(dx * 0.3)} ${n(-hgt * 0.5)} ${n(dx)} ${n(-hgt)}" fill="none" stroke="#3B4A33" stroke-width="1.3"/>`;
-    for (let i = 1; i < 5; i++) { const f = i / 5, x = x0 + dx * f * f * 0.7 + dx * 0.3 * f, y = y0 - hgt * f; s += leaf(x - 4, y, -30) + leaf(x + 4, y - 3, 30); }
+  const outline = [[-1, -0.08], [-0.86, -0.55], [-0.55, -0.8], [-0.28, -0.74], [-0.1, -0.65], [0.35, -0.4], [0.62, -0.26], [0.82, -0.12], [0.98, 0.12], [1, 0.26], [0.86, 0.52], [0.3, 0.62], [-0.4, 0.6], [-0.9, 0.38]];
+  const top = [[-0.86, -0.55], [-0.55, -0.8], [-0.28, -0.74], [-0.1, -0.65], [0.35, -0.4], [0.62, -0.26], [0.82, -0.12], [0.45, 0.03], [-0.2, -0.22], [-0.72, -0.32]];
+  const side = [[-0.86, -0.55], [-0.72, -0.32], [-0.9, 0.38], [-1, -0.08]];
+  const ledge = [[-0.2, -0.22], [0.45, 0.03], [0.4, 0.28], [-0.35, 0.12]];
+  const rock = `<g filter="url(#pb-rock)"><path d="M${P(outline)}Z" fill="url(#pb-front)"/><path d="M${P(side)}Z" fill="url(#pb-side)"/><path d="M${P(top)}Z" fill="url(#pb-face)"/>`
+    + `<path d="M${P(ledge)}Z" fill="#000000" fill-opacity=".18"/><path d="M${P(outline)}Z" fill="url(#pb-vol)"/></g>`;
+  // Cracks: a dark groove, then light: a wide glow, the fissure and a white-hot core. Small branches leave the main lines.
+  const cracks = [[[-0.6, -0.76], [-0.5, -0.44], [-0.57, -0.14], [-0.44, 0.16], [-0.5, 0.58]], [[-0.06, -0.62], [0.12, -0.4], [0.36, -0.28], [0.5, -0.03], [0.46, 0.2]], [[0.74, -0.06], [0.63, 0.22], [0.75, 0.52]]];
+  const branches = [[[-0.5, -0.44], [-0.36, -0.36]], [[-0.44, 0.16], [-0.28, 0.24]], [[0.36, -0.28], [0.56, -0.3]], [[0.63, 0.22], [0.5, 0.36]], [[-0.57, -0.14], [-0.7, -0.05]]];
+  const cp = cracks.map((c) => `M${P(c)}`).join(''), bp = branches.map((c) => `M${P(c)}`).join('');
+  const glow = `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${cp}${bp}" stroke="#050406" stroke-width="3.6" stroke-opacity=".8"/>`
+    + `<g filter="url(#pb-glowf)"><path d="${cp}" stroke="#D946EF" stroke-width="2.6"/><path d="${bp}" stroke="#D946EF" stroke-width="1.3"/></g><path d="${cp}" stroke="#FCE7FF" stroke-width=".9"/></g>`
+    + [[-0.5, -0.3, 0.32], [0.3, -0.25, 0.3], [0.66, 0.3, 0.26]].map(([x, y, r]) => `<ellipse cx="${n(cx + x * R)}" cy="${n(cy + y * R)}" rx="${n(r * R)}" ry="${n(r * R * 0.8)}" fill="url(#pb-spill)" opacity=".45"/>`).join('');
+  const leaf = (x, y, a, s) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(a)}) scale(${n(s)})"><path d="M0 0Q4 -3.4 10 0Q4 3.4 0 0Z" fill="url(#pb-leaf)"/><path d="M.5 0H9" stroke="#1F2E19" stroke-width=".35"/></g>`;
+  const plant = (x0, y0, dx, hgt, seed) => {
+    const P1 = [x0 + dx * 0.25, y0 - hgt * 0.55], P2 = [x0 + dx, y0 - hgt], B = (t) => [0, 1].map((i) => (1 - t) ** 2 * [x0, y0][i] + 2 * (1 - t) * t * P1[i] + t * t * P2[i]);
+    const T = (t) => [0, 1].map((i) => 2 * (1 - t) * (P1[i] - [x0, y0][i]) + 2 * t * (P2[i] - P1[i]));
+    let s = `<path d="M${n(x0)} ${n(y0)}Q${n(P1[0])} ${n(P1[1])} ${n(P2[0])} ${n(P2[1])}" fill="none" stroke="#33452B" stroke-width="1.5" stroke-linecap="round"/>`;
+    for (let i = 1; i <= 7; i++) {
+      const t = i / 7.4, [x, y] = B(t), [tx, ty] = T(t), a = Math.atan2(ty, tx) * 180 / Math.PI, side = (i + seed) % 2 ? 1 : -1, sz = 0.95 - t * 0.35;
+      s += leaf(x, y, a + side * 48, sz) + (i % 3 === 0 ? leaf(x, y, a - side * 40, sz * 0.8) : '');
+    }
     return s;
   };
-  const wy = cy + 0.55 * R;
-  return `<ellipse cx="${n(cx)}" cy="${n(wy + 8)}" rx="${n(R * 1.2)}" ry="${n(R * 0.18)}" fill="url(#pb-pool)"/>`
-    + [[-1.5, 14, 0.5], [-0.3, 20, 0.7], [0.9, 12, 0.6], [1.3, 24, 0.4]].map(([dx, dy, l]) => `<path d="M${n(cx + dx * R)} ${n(wy + dy)}h${n(l * R)}" stroke="#FFFFFF" stroke-opacity=".1" stroke-linecap="round"/>`).join('')
-    + plant(cx - 0.8 * R, wy, -0.35 * R, 0.9 * R) + plant(cx + 0.95 * R, wy, 0.3 * R, 0.75 * R)
-    + `<path d="M${P(side)}Z" fill="#1E1C22"/><path d="M${P(front)}Z" fill="url(#pb-front)"/><path d="M${P(top)}Z" fill="url(#pb-face)"/>`
-    + `<path d="M${P([[-0.55, -0.6], [-0.2, -0.45], [0.2, -0.2]])}M${P([[-0.4, 0.1], [0.1, 0.25], [0.6, 0.3]])}" fill="none" stroke="#FFFFFF" stroke-opacity=".07"/>`
-    + `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${crackPath}" stroke="#C026D3" stroke-opacity=".3" stroke-width="7"/><path d="${crackPath}" stroke="${PB.crack}" stroke-opacity=".8" stroke-width="2.6"/><path d="${crackPath}" stroke="#FDF4FF" stroke-width="1"/></g>`
-    + plant(cx - 0.3 * R, wy + 2, 0.2 * R, 0.45 * R)
-    + `<path d="M${n(cx + 0.74 * R)} ${n(wy - 2)}v${n(R * 0.16)}" stroke="${PB.crack}" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>`;
+  const wy = cy + 0.55 * R, ry = R * 0.85;
+  const stones = [[-1.55, 0.03, 0.42], [1.45, 0.02, 0.36], [-1.05, 0.06, 0.2]].map(([x, y, s]) => `<path d="M${P([[x - s, y + 0.02], [x - s * 0.6, y - s * 0.32], [x + s * 0.3, y - s * 0.38], [x + s, y - s * 0.1], [x + s * 0.9, y + 0.03]].map(([a, b]) => [a, b + 0.55]))}Z" fill="#46424C" filter="url(#pb-rock)"/>`).join('');
+  const above = `<clipPath id="pb-above"><rect x="0" y="0" width="${w}" height="${n(wy + 1)}"/></clipPath>`;
+  const reflect = `<mask id="pb-rm" maskUnits="userSpaceOnUse"><rect x="0" y="${n(wy)}" width="${w}" height="${n(ry)}" fill="url(#pb-fade)"/></mask>`;
+  const scene = (withPlants) => rock + glow + (withPlants ? plant(cx - 0.3 * R, wy + 1, 0.22 * R, 0.5 * R, 1) : '');
+  return above + reflect
+    // Mist on the water and still water below the line.
+    + `<ellipse cx="${n(cx)}" cy="${n(wy - 4)}" rx="${n(R * 2.2)}" ry="${n(R * 0.22)}" fill="url(#pb-fog)" filter="url(#pb-haze)"/>`
+    + `<rect x="0" y="${n(wy)}" width="${w}" height="${n(ry)}" fill="url(#pb-water)"/>`
+    + `<g mask="url(#pb-rm)"><g transform="translate(0 ${n(2 * wy)}) scale(1 -1)" filter="url(#pb-blur)">${rock}${glow}</g></g>`
+    + `<ellipse cx="${n(cx + 0.1 * R)}" cy="${n(wy + 6)}" rx="${n(R * 1.1)}" ry="${n(R * 0.16)}" fill="url(#pb-pool)"/>`
+    + [[-1.9, 8, 0.6, 0.12], [-0.9, 15, 0.9, 0.09], [0.2, 11, 0.7, 0.14], [0.6, 24, 1.1, 0.07], [1.3, 17, 0.6, 0.1], [-0.4, 30, 0.8, 0.06]].map(([dx, dy, l, o]) => `<path d="M${n(cx + dx * R)} ${n(wy + dy)}h${n(l * R)}" stroke="#FFFFFF" stroke-opacity="${o}" stroke-linecap="round"/>`).join('')
+    + [-0.5, 0.66].map((x) => `<path d="M${n(cx + x * R)} ${n(wy + 3)}v${n(R * 0.28)}" stroke="#E879F9" stroke-opacity=".35" stroke-width="3" stroke-linecap="round" filter="url(#pb-haze)"/>`).join('')
+    + plant(cx - 0.82 * R, wy + 1, -0.38 * R, 0.95 * R, 0) + plant(cx + 0.92 * R, wy + 1, 0.32 * R, 0.8 * R, 1)
+    + `<g clip-path="url(#pb-above)">${scene(false)}</g>` + stones
+    + plant(cx - 0.3 * R, wy + 1, 0.22 * R, 0.5 * R, 1) + plant(cx + 0.55 * R, wy + 1, -0.1 * R, 0.36 * R, 0);
 };
+
+/** Small stones that float above the scene, as on the site. */
+const pebbleChips = (pts) => pts.map(([x, y, s, a]) => `<path transform="translate(${n(x)} ${n(y)}) rotate(${a}) scale(${s})" d="M-6 1L-3 -4L4 -5L7 0L3 4L-4 4Z" fill="#6A6571" filter="url(#pb-rock)"/>`).join('');
 
 /** Pebble: the wordmark, the stone in front of it, and what it is. */
 const pebbleTile = (w) => {
-  const tw = w - PAD * 2, S = tw / measure('Pebble.', 'pbDisplay', 1) * 0.97, R = tw * 0.19, cap = S * 0.74;
+  const tw = w - PAD * 2, S = tw / measure('Pebble.', 'pbDisplay', 1) * 0.97, R = tw * 0.21, cap = S * 0.74;
   const descH = pebbleDesc(tw, 0).y + 34;
-  const artH = cap + 0.7 * R + 30;
+  const artH = cap + 0.9 * R + 30;
   return { theme: 'pebble', height: PAD + 14 + 96 + artH + 30 + descH + 12 + PAD, draw: (h) => {
     const descY = h - PAD - 4 - descH, top = PAD + 110, chx = w - PAD - 128, chy = PAD + 66, base = top + (descY - 30 - top - artH) / 2 + cap;
     const wordW = measure('Pebble', 'pbDisplay', S);
@@ -616,7 +716,8 @@ const pebbleTile = (w) => {
       + `<circle cx="${n(PAD - S * 0.04 + wordW + S * 0.13)}" cy="${n(base - S * 0.1)}" r="${n(S * 0.1)}" fill="${PB.dot}"/>`
       + `<path d="M${chx} ${PAD + 26}V${n(base - cap - 10)}M${chx - 34} ${chy}H${w - PAD}" stroke="#FFFFFF" stroke-opacity=".14"/><circle cx="${chx}" cy="${chy}" r="17" fill="none" stroke="#FFFFFF" stroke-opacity=".22"/><circle cx="${chx}" cy="${chy}" r="3" fill="#FFFFFF"/>`
       + text('Real activity', chx + 26, chy - 10, { f: 'pbMedium', size: 13.5, fill: PB.soft }) + text('Nothing made up', chx + 26, chy + 22, { f: 'pbMedium', size: 13.5, fill: PB.soft })
-      + pebbleStone(PAD + tw * 0.56, base + 0.02 * R, R)
+      + pebbleChips([[w - PAD - 40, base - cap * 0.55, 1.5, 20], [PAD + tw * 0.86, base + 0.3 * R, 0.9, -30], [chx - 40, chy + 30, 0.8, 50]])
+      + pebbleStone(PAD + tw * 0.56, base + 0.02 * R, R, w)
       + text('Good work gets buried.', PAD, descY, { f: 'pbBold', size: 21, fill: '#EEEAF0' })
       + pebbleDesc(tw, descY + 34).svg;
   } };
