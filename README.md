@@ -90,7 +90,6 @@ My current focus revolves around building developer-first infrastructure and clo
 #### Goals for 2027
 
 - Ship Pebble
-- Ship Rackyard Information Technologies
 - Contribute as an open source developer
 - Build a production-grade distributed system
 - Build Android, iOS, Rust and Electron applications

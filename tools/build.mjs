@@ -92,7 +92,7 @@ const STACK = {
 };
 
 const GOALS_TITLE = 'Goals for 2027';
-const GOALS = ['Ship Pebble', 'Ship Rackyard Information Technologies', 'Contribute as an open source developer', 'Build a production-grade distributed system', 'Build Android, iOS, Rust and Electron applications', 'Expand cloud and engineering infrastructure to build autonomous AI systems', 'Build n8n automations, and more'];
+const GOALS = ['Ship Pebble', 'Contribute as an open source developer', 'Build a production-grade distributed system', 'Build Android, iOS, Rust and Electron applications', 'Expand cloud and engineering infrastructure to build autonomous AI systems', 'Build n8n automations, and more'];
 const INTERESTS = ['Distributed Systems', 'Cloud Native Infrastructure', 'Backend Architecture', 'High Performance APIs', 'AI Powered SaaS', 'Infrastructure Automation', 'Cyber Defense', 'Network Monitoring', 'Developer Experience', 'DevOps Engineering', 'Secure Platforms', 'Modern Authentication Systems', 'Control Plane Engineering'];
 const MOTTO = [['Consistency', 'Mastery'], ['Execution', 'Results']];
 const SIGNATURE = 'Building platforms that developers love and infrastructure that businesses trust.';
