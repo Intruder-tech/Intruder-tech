@@ -49,7 +49,7 @@ const ABOUT_FIELDS = [
 ];
 
 const PROJECTS = {
-  PebbleSpace: 'A modern self-hosted Git platform focused on collaboration, automation, organizations, scalable infrastructure and developer experience.',
+  Pebble: 'Your code lives on GitHub. Your reputation lives here: a profile, a project showcase and analytics built from your real activity.',
   Lumo: 'A distributed version control system built from scratch with modern workflows, custom CLI tooling and optimized repository storage. Formerly PebbleNest.',
   Auralis: 'Cloud-native distributed audio infrastructure built with modern backend architecture, control planes, node orchestration and scalable networking.',
   'Quantum Host': 'Cloud hosting infrastructure, based in India.',
@@ -92,7 +92,7 @@ const STACK = {
 };
 
 const GOALS_TITLE = 'Goals for 2027';
-const GOALS = ['Ship PebbleSpace', 'Ship Rackyard Information Technologies', 'Contribute as an open source developer', 'Build a production-grade distributed system', 'Build Android, iOS, Rust and Electron applications', 'Expand cloud and engineering infrastructure to build autonomous AI systems', 'Build n8n automations, and more'];
+const GOALS = ['Ship Pebble', 'Ship Rackyard Information Technologies', 'Contribute as an open source developer', 'Build a production-grade distributed system', 'Build Android, iOS, Rust and Electron applications', 'Expand cloud and engineering infrastructure to build autonomous AI systems', 'Build n8n automations, and more'];
 const INTERESTS = ['Distributed Systems', 'Cloud Native Infrastructure', 'Backend Architecture', 'High Performance APIs', 'AI Powered SaaS', 'Infrastructure Automation', 'Cyber Defense', 'Network Monitoring', 'Developer Experience', 'DevOps Engineering', 'Secure Platforms', 'Modern Authentication Systems', 'Control Plane Engineering'];
 const MOTTO = [['Consistency', 'Mastery'], ['Execution', 'Results']];
 const SIGNATURE = 'Building platforms that developers love and infrastructure that businesses trust.';
@@ -123,7 +123,7 @@ linear('bg-rackyard', [[0, '#1E1E1E'], [1, '#0E0E0E']]);
 radial('glow-rackyard', 0.15, 0, 0.9, [[0, '#FFFFFF', 0.06], [1, '#FFFFFF', 0]]);
 linear('bg-doki', [[0, '#6A4FE0'], [1, '#3F2AA8']]);
 radial('glow-doki', 0.92, 0.05, 0.75, [[0, '#B8A1FF', 0.55], [1, '#B8A1FF', 0]]);
-linear('bg-pebble', [[0, '#DDD6CB'], [1, '#B5AC9F']]);
+linear('bg-pebble', [[0, '#1B1520'], [1, '#0C0A0E']]);
 linear('bg-lumo', [[0, '#1A1520'], [1, '#09070C']]);
 radial('glow-lumo', 0.88, 0.5, 0.55, [[0, '#FFC857', 0.16], [1, '#FFC857', 0]]);
 linear('bg-auralis', [[0, '#1A1A1A'], [1, '#0B0B0B']]);
@@ -146,7 +146,7 @@ const THEMES = {
   pearl: { bg: 'url(#bg-pearl)', edge: 0.1, edgeInk: true, title: C.obsidian, text: '#45404E', strong: C.obsidian },
   rackyard: { bg: 'url(#bg-rackyard)', glow: 'url(#glow-rackyard)', edge: 0.1, title: '#F4F4F2', text: '#A8A8A6', strong: '#F4F4F2' },
   doki: { bg: 'url(#bg-doki)', glow: 'url(#glow-doki)', edge: 0.22, title: '#FFFFFF', text: '#EDE8FF', strong: '#FFFFFF' },
-  pebble: { bg: 'url(#bg-pebble)', glow: 'url(#glow-white)', edge: 0.12, edgeInk: true, title: '#22211E', text: '#3A3833', strong: '#22211E' },
+  pebble: { bg: 'url(#bg-pebble)', edge: 0.1, title: '#EEEAF0', text: '#BDB6C4', strong: '#EEEAF0' },
   lumo: { bg: 'url(#bg-lumo)', glow: 'url(#glow-lumo)', edge: 0.08, title: '#FFF4DD', text: '#C9BFAE', strong: '#FFF4DD' },
   auralis: { bg: 'url(#bg-auralis)', edge: 0.08, title: '#F5F5F5', text: '#B5B5B5', strong: '#F5F5F5' },
   voxel: { bg: 'url(#bg-voxel)', edge: 0.1, title: '#E7FBEA', text: '#B5D3BC', strong: '#E7FBEA' },
@@ -174,8 +174,8 @@ const GAP = 12, PAD = 24, R = 22, DESKTOP = 880, PHONE = 380;
 const font = (f, w) => fontkit.openSync(require.resolve(`@fontsource/${f}/files/${f}-latin-${w}-normal.woff`));
 const F = {
   display: font('unbounded', 600), body: font('onest', 400), medium: font('onest', 500), bold: font('onest', 600), mono: font('jetbrains-mono', 400), monoBold: font('jetbrains-mono', 700),
-  // PebbleSpace's face.
-  pbDisplay: font('bricolage-grotesque', 800), pbSans: font('bricolage-grotesque', 400),
+  // Pebble's face.
+  pbDisplay: font('figtree', 900), pbMedium: font('figtree', 500), pbBold: font('figtree', 700), pbSans: font('figtree', 400),
   // Rackyard's faces: Outfit, with Michroma standing in for its Dune Rise wordmark.
   rkDisplay: font('michroma', 400), rkSans: font('outfit', 400), rkMedium: font('outfit', 500), rkBold: font('outfit', 600),
   // doki's faces: Geist and Geist Pixel, with Fredoka standing in for PP Pangram Sans Rounded.
@@ -345,11 +345,10 @@ const chipsTile = (name, items) => (w) => {
 
 /* The hero speaks to the people who read this page: industry, founders, freelancers, developers, open source and public service. */
 const HERO_LINE = 'I build and run the infrastructure behind real products: hosting companies, developer platforms and secure cloud systems.';
-const PROOF = [['Matrix Host', 'Chief Operating Officer'], ['Rackyard', 'Shipping in 2027'], ['doki Client', 'Core contributor']];
 const AUDIENCE = [
   ['For industry and enterprise', 'Infrastructure a business can run on: hosting, cloud architecture, monitoring and secure deployments.', 'build', '#FFC857'],
   ['For founders and freelancers', 'Products taken from idea to production: backend, APIs, billing integrations and automation.', 'rise', '#F7B8D6'],
-  ['For developers and open source', 'Developer platforms and tools: PebbleSpace and Lumo, and core contributions to doki Client.', 'branch', '#4FD1A1'],
+  ['For developers and open source', 'Developer platforms and tools: Pebble and Lumo, and core contributions to doki Client.', 'branch', '#4FD1A1'],
   ['For public service', 'Cyber crime intervention, network analysis and incident response, in service of the public.', 'shield', '#E2C275'],
 ];
 
@@ -357,42 +356,140 @@ const AUDIENCE = [
 const shield = (x, y, s, attrs) => `<path d="M${n(x)} ${n(y)}l${n(s * 0.5)} ${n(s * 0.18)}v${n(s * 0.42)}c0 ${n(s * 0.3)} ${n(-s * 0.22)} ${n(s * 0.48)} ${n(-s * 0.5)} ${n(s * 0.6)}c${n(-s * 0.28)} ${n(-s * 0.12)} ${n(-s * 0.5)} ${n(-s * 0.3)} ${n(-s * 0.5)} ${n(-s * 0.6)}v${n(-s * 0.42)}z" ${attrs}/>`;
 
 /** A regular field of dots pushed out of place by one intruder, then who I am and what I do. */
+const HERO_TITLE = 'Network architect and software developer';
+const ROLE_BADGES = [['Open-source developer', '#4FD1A1'], ['Founding member', '#FFC857'], ['Core contributor', '#F7B8D6']];
+
+const ISO_C = 0.866, ISO_S = 0.5, SERVER = { W: 210, D: 110, G: 70, ox: 100, oy: 268, w: 384, h: 446 };
+const isoPoly = (pts, attrs) => `<path d="M${pts.map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z" ${attrs}/>`;
+linear('iso-sheen', [[0, '#FFFFFF', 0.09], [1, '#FFFFFF', 0]], 1, 1);
+/** An exploded rack server in isometric: storage chassis, compute board, cooling and lid, pulled apart along guide lines. */
+const serverArt = (ox, oy) => {
+  const { W, D, G } = SERVER, k = ISO_C;
+  const p = (u, v, z) => [ox + (u - v) * k, oy + (u + v) * ISO_S - z];
+  // Face transforms: draw in the face's own (across, down) units.
+  const topM = (z) => `matrix(${k} ${ISO_S} ${-k} ${ISO_S} ${n(ox)} ${n(oy - z)})`;
+  const frontM = (z) => `matrix(${k} ${ISO_S} 0 1 ${n(ox - k * D)} ${n(oy + ISO_S * D - z)})`;
+  const sideM = (z) => `matrix(${-k} ${ISO_S} 0 1 ${n(ox + k * W)} ${n(oy + ISO_S * W - z)})`;
+  const slab = (zb, T, [top, front, side]) => {
+    const z1 = zb + T, [a, b, c] = [p(0, D, z1), p(W, D, z1), p(W, 0, z1)], fb = p(W, D, zb);
+    return isoPoly([a, b, fb, p(0, D, zb)], `fill="${front}"`)
+      + isoPoly([c, b, fb, p(W, 0, zb)], `fill="${side}"`)
+      + isoPoly([p(0, 0, z1), c, b, a], `fill="${top}"`) + isoPoly([p(0, 0, z1), c, b, a], 'fill="url(#iso-sheen)"')
+      // Machined edges catch the light.
+      + `<path d="M${n(a[0])} ${n(a[1])}L${n(b[0])} ${n(b[1])}L${n(c[0])} ${n(c[1])}" fill="none" stroke="#FFFFFF" stroke-opacity=".28" stroke-width=".9"/>`
+      + `<path d="M${n(b[0])} ${n(b[1])}V${n(fb[1])}" stroke="#FFFFFF" stroke-opacity=".12"/>`;
+  };
+  const z = { st: 0, cp: 26 + G, co: 31 + 2 * G, lid: 43 + 3 * G };
+  const layers = [
+    { name: 'Storage', note: '8 drive bays', zb: z.st, T: 26, c: ['#2E2A35', '#24212A', '#1A181F'] },
+    { name: 'Compute', note: '2 sockets', zb: z.cp, T: 5, c: ['#4A2459', '#3A1C46', '#2C1536'] },
+    { name: 'Cooling', note: '6 fans', zb: z.co, T: 12, c: ['#34303C', '#2A2731', '#201E26'] },
+    { name: 'Lid', note: 'Vented cover', zb: z.lid, T: 6, c: ['#3E3A47', '#2F2C37', '#24222A'] },
+  ];
+  const leds = ['#4FD1A1', C.orchid, '#4FD1A1', '#8FB4FF', '#4FD1A1', C.orchid, '#4FD1A1', '#FFC857'];
+  const screws = (pts, r = 1.6) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#8E8996"/><circle cx="${x}" cy="${y}" r="${r * 0.45}" fill="#3A3640"/>`).join('');
+  const fan = (cx, cy) => `<rect x="${cx - 15}" y="${cy - 15}" width="30" height="30" rx="3" fill="#1C1A21" stroke="#FFFFFF" stroke-opacity=".1"/><circle cx="${cx}" cy="${cy}" r="13" fill="#0F0E12"/>`
+    + Array.from({ length: 5 }, (_, i) => `<path transform="rotate(${i * 72 + 15} ${cx} ${cy})" d="M${cx} ${cy}c3-4 9-6 12-3c-3 2-7 3-12 3Z" fill="#5E5966"/>`).join('')
+    + `<circle cx="${cx}" cy="${cy}" r="4" fill="#8E8996"/><circle cx="${cx}" cy="${cy}" r="1.6" fill="${C.orchid}"/>` + screws([[cx - 12, cy - 12], [cx + 12, cy - 12], [cx - 12, cy + 12], [cx + 12, cy + 12]], 1);
+  const fins = (x0, y0, wd, ht) => `<rect x="${x0}" y="${y0}" width="${wd}" height="${ht}" rx="1.5" fill="#4A4652"/><path d="${Array.from({ length: Math.floor(wd / 3.2) }, (_, i) => `M${n(x0 + 2 + i * 3.2)} ${y0 + 2}V${y0 + ht - 2}`).join('')}" stroke="#25222A" stroke-width="1.2"/>`;
+  const detail = [
+    // Storage: rack ears, eight hot-swap bays with pull handles and status lights, side rails.
+    `<g transform="${frontM(26)}"><rect x="0" y="2" width="7" height="22" fill="#3A3642"/><rect x="${W - 7}" y="2" width="7" height="22" fill="#3A3642"/>${screws([[3.5, 7], [3.5, 19], [W - 3.5, 7], [W - 3.5, 19]], 1.1)}`
+      + Array.from({ length: 8 }, (_, i) => { const x = 11 + i * 24.2; return `<rect x="${n(x)}" y="4" width="21.5" height="18" rx="1.5" fill="#141218" stroke="#FFFFFF" stroke-opacity=".12"/><path d="${Array.from({ length: 4 }, (_, j) => `M${n(x + 3)} ${7 + j * 2.6}H${n(x + 13)}`).join('')}" stroke="#2E2B34" stroke-width="1.2"/><rect x="${n(x + 2.5)}" y="17" width="16" height="2.5" rx="1" fill="#5E5966"/><circle cx="${n(x + 17.5)}" cy="8" r="1.6" fill="${leds[i]}"/>`; }).join('') + '</g>'
+      + `<g transform="${sideM(26)}"><path d="M6 9H${D - 6}M6 17H${D - 6}" stroke="#000000" stroke-opacity=".45" stroke-width="1.4"/><path d="M6 10H${D - 6}" stroke="#FFFFFF" stroke-opacity=".08"/>${screws([[12, 21], [D / 2, 21], [D - 12, 21]], 1)}</g>`,
+    // Compute: the board with mounting holes, two sockets, DIMMs, VRM chokes, capacitors and traces.
+    `<g transform="${topM(z.cp + 5)}"><rect x="5" y="5" width="${W - 10}" height="${D - 10}" rx="3" fill="#3B1D49"/>`
+      + `<path d="M14 30H70V62M26 92H62L74 80M190 18V40H150M130 98H200M14 60H40" fill="none" stroke="${C.orchid}" stroke-opacity=".4" stroke-width=".9"/>`
+      + screws([[12, 12], [W - 12, 12], [12, D - 12], [W - 12, D - 12]], 2)
+      + [[96, 74], [164, 74]].map(([cx, cy]) => `<rect x="${cx - 21}" y="${cy - 21}" width="42" height="42" rx="2" fill="#26122F" stroke="#B7B1C2" stroke-opacity=".5"/><rect x="${cx - 15}" y="${cy - 15}" width="30" height="30" rx="2.5" fill="#CFC9D8"/><rect x="${cx - 15}" y="${cy - 15}" width="30" height="30" rx="2.5" fill="url(#iso-sheen)"/>`).join('')
+      + [124, 128.5, 133, 137.5, 186, 190.5, 195, 199.5].map((x) => `<rect x="${x}" y="52" width="3" height="48" rx=".8" fill="#14101A"/><rect x="${x + .4}" y="56" width="2.2" height="40" fill="#8FB4FF" fill-opacity=".55"/>`).join('')
+      + Array.from({ length: 7 }, (_, i) => `<rect x="${78 + i * 8}" y="40" width="6" height="6" rx="1" fill="#5E5966"/>`).join('')
+      + Array.from({ length: 6 }, (_, i) => `<circle cx="${22 + i * 8}" cy="${D - 20}" r="2.6" fill="#8E8996"/><circle cx="${22 + i * 8}" cy="${D - 20}" r="1" fill="#2C2731"/>`).join('')
+      + '</g>',
+    // Cooling: a wall of six fans at the front, finned heatsinks behind it, a perforated shroud.
+    `<g transform="${topM(z.co + 12)}"><rect x="5" y="5" width="${W - 10}" height="${D - 10}" rx="2" fill="#29262F"/>${fins(70, 18, 52, 42)}${fins(140, 18, 52, 42)}`
+      + Array.from({ length: 6 }, (_, i) => fan(22 + i * 33.2, 82)).join('') + '</g>'
+      + `<g transform="${frontM(z.co + 12)}"><path d="${Array.from({ length: 40 }, (_, i) => `M${n(10 + i * 4.8)} 4.5v3`).join('')}" stroke="#000000" stroke-opacity=".55" stroke-width="1.6"/></g>`,
+    // Lid: a perforated grille over the fans, a seam, a nameplate and screws.
+    `<g transform="${topM(z.lid + 6)}"><path d="M8 58H${W - 8}" stroke="#000000" stroke-opacity=".35"/><path d="M8 59H${W - 8}" stroke="#FFFFFF" stroke-opacity=".06"/>`
+      + Array.from({ length: 4 }, (_, r) => Array.from({ length: 30 }, (_, c) => `<circle cx="${n(14 + c * 6.3 + (r % 2) * 3.1)}" cy="${n(72 + r * 7.5)}" r="1.5" fill="#000000" fill-opacity=".5"/>`).join('')).join('')
+      + `<rect x="14" y="16" width="74" height="24" rx="2" fill="#2A2731" stroke="#FFFFFF" stroke-opacity=".12"/>` + text('intruder-r1', 21, 32, { f: 'mono', size: 10.5, fill: '#B6B0C0' })
+      + `<rect x="${W - 46}" y="20" width="30" height="5" rx="2.5" fill="#1C1A21"/><circle cx="${W - 22}" cy="22.5" r="1.6" fill="#4FD1A1"/>`
+      + screws([[8, 8], [W - 8, 8], [8, D - 8], [W - 8, D - 8], [W / 2, 8]], 1.6) + '</g>'
+      + `<g transform="${frontM(z.lid + 6)}"><path d="M10 3H${W - 10}" stroke="#000000" stroke-opacity=".4"/></g>`,
+  ];
+  // The intruder: a glowing chip on the board.
+  const [cx, cy] = p(96, 74, z.cp + 5);
+  const orb = `<circle cx="${n(cx)}" cy="${n(cy)}" r="34" fill="url(#halo)"/><circle cx="${n(cx)}" cy="${n(cy)}" r="8" fill="url(#orb)"/>`;
+  // A soft shadow on the floor.
+  const sh = (d, op) => isoPoly([p(-d, -d, -6), p(W + d, -d, -6), p(W + d, D + d, -6), p(-d, D + d, -6)], `fill="#000000" fill-opacity="${op}"`);
+  let guides = '', labels = '';
+  layers.slice(1).forEach((L, i) => {
+    const z0 = layers[i].zb + layers[i].T;
+    for (const [u, v] of [[0, D], [W, D], [W, 0]]) { const [x1, y1] = p(u, v, z0), [, y2] = p(u, v, L.zb); guides += `M${n(x1)} ${n(y1)}V${n(y2)}`; }
+  });
+  layers.forEach((L) => {
+    const [x, y] = p(W, 0, L.zb + L.T / 2), lx = ox + k * W + 20;
+    labels += `<circle cx="${n(x + 3)}" cy="${n(y)}" r="2" fill="${C.orchid}"/><path d="M${n(x + 6)} ${n(y)}H${n(lx - 6)}" stroke="${C.gray}" stroke-opacity=".55"/>`
+      + text(L.name, lx, y - 1, { f: 'monoBold', size: 11.5, fill: '#D9D3E2' }) + text(L.note, lx, y + 14, { f: 'mono', size: 10, fill: '#8E8996' });
+  });
+  // One moment of motion: the server comes apart on load.
+  const style = '<style>@media (prefers-reduced-motion:no-preference){.L{animation:L 1.3s .3s cubic-bezier(.2,.8,.2,1) backwards}.gd{animation:gd .6s 1.4s backwards}}@keyframes L{from{transform:translateY(var(--dy))}}@keyframes gd{from{opacity:0}}</style>';
+  return style + sh(10, 0.18) + sh(2, 0.3) + `<g class="gd"><path d="${guides}" stroke="${C.orchid}" stroke-opacity=".45" stroke-dasharray="3 4"/>${labels}</g>`
+    + layers.map((L, i) => `<g class="L" style="--dy:${i * G}px">${slab(L.zb, L.T, L.c)}${detail[i]}${i === 1 ? orb : ''}</g>`).join('');
+};
+
 const heroTile = (w, phone) => {
-  const t = THEMES.obsidian, size = phone ? 44 : 62, name = 'Jlaj Jain', nameW = measure(name, 'display', size);
-  const ls = phone ? 16 : 17.5, lh = phone ? 23 : 25, line = wrap(HERO_LINE, 'body', ls, w - PAD * 2);
-  const height = (phone ? 150 : 170) + size + 74 + (line.length - 1) * lh + PAD;
+  const t = THEMES.obsidian, size = phone ? 46 : 58, name = 'Jlaj Jain', nameW = measure(name, 'display', size);
+  const textW = phone ? w - PAD * 2 : 390, scale = 0.88, artW = SERVER.w * scale, artH = SERVER.h * scale, artTop = PAD + 6;
+  const top = phone ? artTop + artH + 30 : 0;
+  let y = top + PAD + size * 0.8;
+  let svg = `<linearGradient id="name" gradientUnits="userSpaceOnUse" x1="${PAD}" y1="0" x2="${n(PAD + nameW)}" y2="0">${stops([[0, '#F3F0F6'], [0.55, '#F2D6EA'], [1, C.orchid]])}</linearGradient>`
+    + text(name, PAD - 2, y, { f: 'display', size, fill: 'url(#name)' });
+  y += 32; svg += text('Known online as Intruder', PAD, y, { size: phone ? 17 : 18, fill: t.text });
+  const ttl = para(HERO_TITLE, PAD, y + 46, textW, { f: 'bold', size: phone ? 23 : 27, lh: phone ? 29 : 33, fill: '#FFFFFF' });
+  const pitch = para(HERO_LINE, PAD, ttl.y + 34, textW, { size: phone ? 15.5 : 16, lh: 24, fill: '#E6E1EC' });
+  svg += ttl.svg + pitch.svg;
+  let bx = PAD, by = pitch.y + 26;
+  for (const [label, c] of ROLE_BADGES) {
+    const bw = measure(label, 'medium', 14) + 40;
+    if (bx + bw > PAD + textW) { bx = PAD; by += 38; }
+    svg += `<rect x="${n(bx)}" y="${n(by)}" width="${n(bw)}" height="30" rx="15" fill="#FFFFFF" fill-opacity=".05" stroke="#FFFFFF" stroke-opacity=".15"/><circle cx="${n(bx + 16)}" cy="${n(by + 15)}" r="4" fill="${c}"/>`
+      + text(label, bx + 28, by + 20, { f: 'medium', size: 14, fill: '#EDE9F2' });
+    bx += bw + 8;
+  }
+  const textH = by + 30 + PAD - top;
+  const height = phone ? top + textH : Math.max(textH, artH + artTop + PAD);
   return { theme: 'obsidian', height, draw: (h) => {
-    const last = h - PAD - 4, first = last - (line.length - 1) * lh, alias = first - 36, nameY = alias - 40;
-    const step = 22, ix = Math.round(w * (phone ? 0.72 : 0.74)), iy = phone ? 70 : 92, fieldH = nameY - size - 18;
-    const cols = Math.floor((w - PAD * 2) / step), x0 = (w - cols * step) / 2;
-    let dots = '', moved = '';
-    for (let y = PAD + 4; y < fieldH; y += step) for (let c = 0; c <= cols; c++) {
-      const x = x0 + c * step, dx = x - ix, dy = y - iy, dist = Math.hypot(dx, dy) || 1;
-      const push = 34 * Math.exp(-((dist / 52) ** 2));
-      if (push < 0.6) { dots += `<circle cx="${n(x)}" cy="${n(y)}" r="2"/>`; continue; }
-      const px = dx / dist * push, py = dy / dist * push;
-      moved += `<circle class="d" cx="${n(x + px)}" cy="${n(y + py)}" r="2.4" style="--x:${n(-px)}px;--y:${n(-py)}px"/>`;
-    }
-    return `<style>@media (prefers-reduced-motion:no-preference){.d{animation:d .9s 1.1s cubic-bezier(.2,.9,.3,1) backwards}.i{animation:i 1.7s .2s cubic-bezier(.2,.7,.2,1) backwards}}@keyframes d{from{transform:translate(var(--x),var(--y))}}@keyframes i{from{transform:translateX(${w - ix + 30}px)}}</style>`
-      + `<linearGradient id="name" gradientUnits="userSpaceOnUse" x1="${PAD}" y1="0" x2="${n(PAD + nameW)}" y2="0">${stops([[0, '#F3F0F6'], [0.55, '#F2D6EA'], [1, C.orchid]])}</linearGradient>`
-      + `<g fill="#3A3542">${dots}</g><g fill="${C.orchid}">${moved}</g>`
-      + `<g class="i"><circle cx="${ix}" cy="${iy}" r="40" fill="url(#halo)"/><circle cx="${ix}" cy="${iy}" r="12" fill="url(#orb)"/></g>`
-      + text(name, PAD - 2, nameY, { f: 'display', size, fill: 'url(#name)' })
-      + text('Known online as Intruder', PAD, alias, { size: phone ? 17 : 19, fill: t.text })
-      + line.map((l, i) => text(l, PAD, first + i * lh, { size: ls, fill: '#E6E1EC' })).join('');
+    const ax = phone ? (w - artW) / 2 : w - PAD - artW + 2, ay = phone ? artTop : (h - artH) / 2;
+    return `<g transform="translate(${n(ax)} ${n(ay)}) scale(${scale})">${serverArt(SERVER.ox, SERVER.oy)}</g>`
+      + `<g transform="translate(0 ${n(phone ? 0 : (h - textH) / 2)})">${svg}</g>`;
   } };
 };
 
-/** Where the work happens now. */
+/** doki's bunny with a Rust badge: the launcher is built in Rust. */
+const dokiRustTile = (w) => {
+  const bw = 96, bh = bw * 128 / 183, bx = PAD + bw - 8, by = PAD + bh - 6, ty = PAD + bh + 42;
+  const svg = `<image href="${DOKI_MARK}" x="${PAD - 4}" y="${PAD}" width="${bw}" height="${n(bh)}"/>`
+    + `<circle cx="${n(bx)}" cy="${n(by)}" r="18" fill="${DK.onPlasma}" stroke="${DK.volt}" stroke-width="2"/>` + icon('rust', bx - 12, by - 12, 24, '#FFFFFF')
+    + text('doki Client', PAD - 1, ty, { f: 'dkBold', size: 24, fill: '#FFFFFF' })
+    + text('Core contributor', PAD, ty + 25, { f: 'dkPixel', size: 13.5, fill: DK.volt })
+    + text('Built in Rust, with Tauri 2', PAD, ty + 49, { f: 'dkSans', size: 14.5, fill: DK.soft });
+  return { theme: 'doki', height: ty + 49 + PAD + 2, draw: () => svg };
+};
+
+/** Where the work happens. */
+const PROOF = [['Rackyard', 'Shipped in 2026, legacy continuing'], ['doki Client', 'Core contributor'], ['Matrix Host', 'Co-founder']];
 const proofTile = (w) => {
   const t = THEMES.orchid;
   let y = PAD + 16, svg = '';
   PROOF.forEach(([org, role], i) => {
     if (i) svg += hline(PAD, w - PAD, y - 23, C.obsidian, 0.14);
-    svg += text(org, PAD, y, { f: 'bold', size: 17, fill: t.title }) + text(role, PAD, y + 21, { size: 14.5, fill: t.text });
-    y += 58;
+    const r = para(role, PAD, y + 21, w - PAD * 2, { size: 14.5, lh: 20, fill: t.text });
+    svg += text(org, PAD, y, { f: 'bold', size: 17, fill: t.title }) + r.svg;
+    y = r.y + 37;
   });
-  const height = y - 58 + 21 + PAD;
+  const height = y - 37 + PAD;
   return { theme: 'orchid', height, draw: (h) => `<g transform="translate(0 ${n((h - height) / 2)})">${svg}</g>` };
 };
 
@@ -470,33 +567,60 @@ const expertiseTile = (w) => {
 };
 
 
-const pebble = (x, y, rx, ry, rot, fill) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${n(x)} ${n(y)})" fill="${fill}"/>`;
+/* Pebble has its own look, taken from its site: a near-black night, a heavy Figtree wordmark that fades from white into orchid, and an obsidian stone split by light. */
+const PB = { text: '#BDB6C4', soft: '#D9D3DE', dot: '#B65DBD', crack: '#E879F9' };
+radial('pb-glow', 0.62, 0.55, 0.55, [[0, '#B65DBD', 0.28], [0.5, '#6B2A72', 0.1], [1, '#1A1320', 0]]);
+radial('pb-pool', 0.5, 0.5, 0.5, [[0, '#E879F9', 0.4], [1, '#E879F9', 0]]);
+linear('pb-face', [[0, '#7A7680'], [1, '#2E2B33']], 0.4, 1);
+linear('pb-front', [[0, '#4D4953'], [1, '#141217']], 0.2, 1);
+const PEBBLE_LINE = 'Your developer identity, powered by GitHub.';
+const pebbleDesc = (w, y) => para(PROJECTS.Pebble, PAD, y, w, { f: 'pbSans', size: 15.5, lh: 23, fill: PB.text });
 
-/* PebbleSpace has its own look: a riverbed. Warm stone, polished pebbles in moss, slate and sand, and Bricolage Grotesque. */
-const PB = { ink: '#22211E', text: '#3A3833', line: '#2B2A26', label: '#57534B' };
-const stone = (id, light, dark) => radial(id, 0.36, 0.3, 0.75, [[0, light], [1, dark]]);
-stone('stone-slate', '#8C98A3', '#4B5560'); stone('stone-moss', '#A3BC98', '#5E7A58'); stone('stone-sand', '#F6F1E8', '#C9BDAA'); stone('stone-char', '#5A5A60', '#1F1F22');
-
-const pebbleHead = (w, y) => {
-  const p = para(PROJECTS.PebbleSpace, PAD, y + 30, w, { f: 'pbSans', size: 15.5, lh: 23, fill: PB.text });
-  return { svg: text('PebbleSpace', PAD - 1, y, { f: 'pbDisplay', size: 34, fill: PB.ink }) + p.svg, y: p.y };
+/** The stone: three facets, glowing cracks, plants at its foot and its light in the water. */
+const pebbleStone = (cx, cy, R) => {
+  const P = (pts) => pts.map(([x, y]) => `${n(cx + x * R)} ${n(cy + y * R)}`).join('L');
+  const top = [[-0.85, -0.55], [-0.55, -0.78], [-0.1, -0.64], [0.35, -0.38], [0.8, -0.12], [0.45, 0.04], [-0.2, -0.22], [-0.72, -0.32]];
+  const front = [[-0.72, -0.32], [-0.2, -0.22], [0.45, 0.04], [0.8, -0.12], [1, 0.24], [0.86, 0.5], [0.3, 0.6], [-0.4, 0.58], [-0.9, 0.36]];
+  const side = [[-0.85, -0.55], [-0.72, -0.32], [-0.9, 0.36], [-1, -0.08]];
+  const cracks = [[[-0.6, -0.74], [-0.5, -0.42], [-0.58, -0.12], [-0.44, 0.18], [-0.52, 0.56]], [[-0.05, -0.6], [0.14, -0.38], [0.38, -0.27], [0.5, -0.02]], [[0.72, -0.02], [0.62, 0.24], [0.74, 0.5]]];
+  const crackPath = cracks.map((c) => `M${P(c)}`).join('');
+  const leaf = (x, y, a) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="5" ry="2.2" transform="rotate(${a} ${n(x)} ${n(y)})" fill="#4F6B45"/>`;
+  const plant = (x0, y0, dx, hgt) => {
+    let s = `<path d="M${n(x0)} ${n(y0)}q${n(dx * 0.3)} ${n(-hgt * 0.5)} ${n(dx)} ${n(-hgt)}" fill="none" stroke="#3B4A33" stroke-width="1.3"/>`;
+    for (let i = 1; i < 5; i++) { const f = i / 5, x = x0 + dx * f * f * 0.7 + dx * 0.3 * f, y = y0 - hgt * f; s += leaf(x - 4, y, -30) + leaf(x + 4, y - 3, 30); }
+    return s;
+  };
+  const wy = cy + 0.55 * R;
+  return `<ellipse cx="${n(cx)}" cy="${n(wy + 8)}" rx="${n(R * 1.2)}" ry="${n(R * 0.18)}" fill="url(#pb-pool)"/>`
+    + [[-1.5, 14, 0.5], [-0.3, 20, 0.7], [0.9, 12, 0.6], [1.3, 24, 0.4]].map(([dx, dy, l]) => `<path d="M${n(cx + dx * R)} ${n(wy + dy)}h${n(l * R)}" stroke="#FFFFFF" stroke-opacity=".1" stroke-linecap="round"/>`).join('')
+    + plant(cx - 0.8 * R, wy, -0.35 * R, 0.9 * R) + plant(cx + 0.95 * R, wy, 0.3 * R, 0.75 * R)
+    + `<path d="M${P(side)}Z" fill="#1E1C22"/><path d="M${P(front)}Z" fill="url(#pb-front)"/><path d="M${P(top)}Z" fill="url(#pb-face)"/>`
+    + `<path d="M${P([[-0.55, -0.6], [-0.2, -0.45], [0.2, -0.2]])}M${P([[-0.4, 0.1], [0.1, 0.25], [0.6, 0.3]])}" fill="none" stroke="#FFFFFF" stroke-opacity=".07"/>`
+    + `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${crackPath}" stroke="#C026D3" stroke-opacity=".3" stroke-width="7"/><path d="${crackPath}" stroke="${PB.crack}" stroke-opacity=".8" stroke-width="2.6"/><path d="${crackPath}" stroke="#FDF4FF" stroke-width="1"/></g>`
+    + plant(cx - 0.3 * R, wy + 2, 0.2 * R, 0.45 * R)
+    + `<path d="M${n(cx + 0.74 * R)} ${n(wy - 2)}v${n(R * 0.16)}" stroke="${PB.crack}" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>`;
 };
 
-/** PebbleSpace: a commit graph whose commits are pebbles, with a feature branch merged back into main. */
-const pebbleSpaceTile = (w) => {
-  const textH = pebbleHead(w - PAD * 2, 0).y;
-  return { theme: 'pebble', height: 196 + textH + PAD, draw: (h) => {
-    const top = h - PAD - 4 - textH, mid = (top - 30) / 2 + 26, up = mid - 46, s = w / 434, X = (v) => n(v * s);
-    const stones = [[44, mid, 14, 11, -12, 'char'], [96, mid, 18, 14, 10, 'slate'], [168, up, 16, 12, -8, 'moss'], [252, up, 20, 15, 12, 'sand'], [206, mid, 13, 10, 8, 'char'], [326, mid, 24, 18, -10, 'slate'], [396, mid, 13, 10, 14, 'char']];
-    return `<g fill="none" stroke="${PB.line}" stroke-width="3" stroke-linecap="round"><path d="M0 ${n(mid)}H${w}"/><path d="M${X(96)} ${n(mid)}C${X(130)} ${n(mid)} ${X(124)} ${n(up)} ${X(164)} ${n(up)}H${X(258)}C${X(298)} ${n(up)} ${X(292)} ${n(mid)} ${X(326)} ${n(mid)}"/></g>`
-      + stones.map(([x, y, rx, ry, rot]) => pebble(x * s + 1.5, y + 4, rx, ry, rot, '#000000" fill-opacity=".14')).join('')
-      + stones.map(([x, y, rx, ry, rot, k]) => pebble(x * s, y, rx, ry, rot, `url(#stone-${k})`)).join('')
-      + text('main', PAD, mid + 32, { f: 'mono', size: 12.5, fill: PB.label })
-      + text('feature', 186 * s, up - 26, { f: 'mono', size: 12.5, fill: PB.label })
-      + pebbleHead(w - PAD * 2, top).svg;
+/** Pebble: the wordmark, the stone in front of it, and what it is. */
+const pebbleTile = (w) => {
+  const tw = w - PAD * 2, S = tw / measure('Pebble.', 'pbDisplay', 1) * 0.97, R = tw * 0.19, cap = S * 0.74;
+  const descH = pebbleDesc(tw, 0).y + 34;
+  const artH = cap + 0.7 * R + 30;
+  return { theme: 'pebble', height: PAD + 14 + 96 + artH + 30 + descH + 12 + PAD, draw: (h) => {
+    const descY = h - PAD - 4 - descH, top = PAD + 110, chx = w - PAD - 128, chy = PAD + 66, base = top + (descY - 30 - top - artH) / 2 + cap;
+    const wordW = measure('Pebble', 'pbDisplay', S);
+    return `<rect width="${w}" height="${h}" fill="url(#pb-glow)"/>`
+      + `<circle cx="${PAD + 4}" cy="${PAD + 9}" r="4" fill="${PB.dot}"/>` + text(PEBBLE_LINE, PAD + 16, PAD + 14, { f: 'pbMedium', size: 14, fill: PB.soft })
+      + `<linearGradient id="pb-word" gradientUnits="userSpaceOnUse" x1="0" y1="${n(base - cap)}" x2="0" y2="${n(base)}">${stops([[0, '#EEEAF0'], [0.45, '#D9D2DE'], [1, '#A86FB4']])}</linearGradient>`
+      + text('Pebble', PAD - S * 0.04, base, { f: 'pbDisplay', size: S, fill: 'url(#pb-word)' })
+      + `<circle cx="${n(PAD - S * 0.04 + wordW + S * 0.13)}" cy="${n(base - S * 0.1)}" r="${n(S * 0.1)}" fill="${PB.dot}"/>`
+      + `<path d="M${chx} ${PAD + 26}V${n(base - cap - 10)}M${chx - 34} ${chy}H${w - PAD}" stroke="#FFFFFF" stroke-opacity=".14"/><circle cx="${chx}" cy="${chy}" r="17" fill="none" stroke="#FFFFFF" stroke-opacity=".22"/><circle cx="${chx}" cy="${chy}" r="3" fill="#FFFFFF"/>`
+      + text('Real activity', chx + 26, chy - 10, { f: 'pbMedium', size: 13.5, fill: PB.soft }) + text('Nothing made up', chx + 26, chy + 22, { f: 'pbMedium', size: 13.5, fill: PB.soft })
+      + pebbleStone(PAD + tw * 0.56, base + 0.02 * R, R)
+      + text('Good work gets buried.', PAD, descY, { f: 'pbBold', size: 21, fill: '#EEEAF0' })
+      + pebbleDesc(tw, descY + 34).svg;
   } };
 };
-
 
 /* Lumo has its own look: lumo means light. A night-dark tile, warm amber light, and a monospaced name for a tool used from the command line. */
 const LM = { title: '#FFF4DD', text: '#C9BFAE', dim: '#8C8273', amber: '#FFC857', ember: '#F08A24' };
@@ -608,29 +732,36 @@ const rackyardTile = (w, phone) => {
     + (phone ? '' : `<path d="M${PAD + leftW + 24} ${PAD}V${n(h - PAD)}" stroke="${RY.line}"/>`) + svg + tab };
 };
 
-/* Minecraft has its own look: emerald voxels and Pixelify Sans. */
-const blockArt = (cx, cy, colors = ['#7BE3A6', '#3FAE72', '#24734A'], ink = '#04140A') => {
-  const s = 32, k = 0.866, P = (x, y) => [cx + x * s, cy + y * s];
+/* Minecraft has its own look: a pixel-textured emerald voxel and Pixelify Sans. */
+const seeded = (s) => () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+/** A voxel block whose faces are 8 by 8 pixel textures, lit from the top left. */
+const blockArt = (cx, cy, s = 34) => {
+  const k = 0.866, rnd = seeded(7);
   const faces = [
-    [[0, -1], [k, -0.5], [0, 0], [-k, -0.5], colors[0]],
-    [[-k, -0.5], [0, 0], [0, 1], [-k, 0.5], colors[1]],
-    [[0, 0], [k, -0.5], [k, 0.5], [0, 1], colors[2]],
+    [[0, -1], [k, -0.5], [-k, -0.5], ['#8EF0B6', '#7BE3A6', '#6AD898', '#5FCF8E', '#A3F7C6']],
+    [[-k, -0.5], [0, 0], [-k, 0.5], ['#3FAE72', '#36A066', '#4AB97C', '#2F9160', '#58C488']],
+    [[0, 0], [k, -0.5], [0, 1], ['#24734A', '#1E6640', '#2B8054', '#1A5A39', '#33905F']],
   ];
-  const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-  return faces.map(([a, b, c, d, fill]) => {
-    const [A, B, Cc, D] = [a, b, c, d].map(([x, y]) => P(x, y));
-    let grid = '';
-    for (const f of [1 / 3, 2 / 3]) {
-      const l1 = [lerp(A, B, f), lerp(D, Cc, f)], l2 = [lerp(A, D, f), lerp(B, Cc, f)];
-      for (const [u, v] of [l1, l2]) grid += `M${n(u[0])} ${n(u[1])}L${n(v[0])} ${n(v[1])}`;
-    }
-    return `<path d="M${[A, B, Cc, D].map(([x, y]) => `${n(x)} ${n(y)}`).join('L')}Z" fill="${fill}"/><path d="${grid}" stroke="${ink}" stroke-opacity=".25" stroke-width="1.2"/>`;
-  }).join('') + [[-46, -30, 6], [40, -38, 5], [46, 24, 4], [-40, 30, 4]].map(([dx, dy, u]) => `<rect x="${n(cx + dx)}" y="${n(cy + dy)}" width="${u}" height="${u}" fill="${colors[0]}" fill-opacity=".55"/>`).join('');
+  const shadow = `<ellipse cx="${n(cx)}" cy="${n(cy + s + 10)}" rx="${n(s * 0.95)}" ry="${n(s * 0.2)}" fill="#000000" fill-opacity=".35"/>`;
+  return shadow + faces.map(([a, b, d, pal]) => {
+    const A = [cx + a[0] * s, cy + a[1] * s], U = [(b[0] - a[0]) * s / 8, (b[1] - a[1]) * s / 8], V = [(d[0] - a[0]) * s / 8, (d[1] - a[1]) * s / 8];
+    let px = '';
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) px += `<rect x="${i}" y="${j}" width="1.04" height="1.04" fill="${pal[Math.floor(rnd() * pal.length)]}"/>`;
+    return `<g transform="matrix(${n(U[0])} ${n(U[1])} ${n(V[0])} ${n(V[1])} ${n(A[0])} ${n(A[1])})" shape-rendering="crispEdges">${px}<rect width="8" height="8" fill="none" stroke="#04140A" stroke-opacity=".35" stroke-width=".12"/></g>`;
+  }).join('') + [[-52, -34, 6, 0.6], [44, -42, 5, 0.5], [52, 22, 4, 0.4], [-46, 26, 4, 0.35], [-30, -52, 3, 0.4]].map(([dx, dy, u, o]) => `<rect x="${n(cx + dx)}" y="${n(cy + dy)}" width="${u}" height="${u}" fill="#8EF0B6" fill-opacity="${o}"/>`).join('');
 };
+const MC_TAGS = ['Java', 'Paper API', 'Plugins'];
 const minecraftTile = (w) => {
-  const p = para(PROJECTS.Minecraft, PAD, PAD + 52, w - PAD * 2 - 104, { size: 15, lh: 22.5, fill: '#B5D3BC' });
-  const svg = text('Minecraft', PAD - 1, PAD + 22, { f: 'mcDisplay', size: 26, fill: '#E7FBEA' }) + p.svg;
-  return { theme: 'voxel', height: Math.max(p.y + PAD + 2, 124), draw: (h) => svg + blockArt(w - PAD - 40, h / 2) };
+  const p = para(PROJECTS.Minecraft, PAD, PAD + 52, w - PAD * 2 - 110, { size: 15, lh: 22.5, fill: '#B5D3BC' });
+  let svg = text('Minecraft', PAD + 1, PAD + 24, { f: 'mcDisplay', size: 26, fill: '#04140A' }) + text('Minecraft', PAD - 1, PAD + 22, { f: 'mcDisplay', size: 26, fill: '#E7FBEA' }) + p.svg;
+  let tx = PAD; const ty = p.y + 16;
+  for (const t of MC_TAGS) {
+    const tw = measure(t, 'mcDisplay', 12.5) + 18;
+    svg += `<rect x="${n(tx)}" y="${n(ty)}" width="${n(tw)}" height="24" fill="#0A2414" stroke="#3FAE72" stroke-width="1.5" shape-rendering="crispEdges"/><rect x="${n(tx)}" y="${n(ty + 21)}" width="${n(tw)}" height="3" fill="#3FAE72" fill-opacity=".35" shape-rendering="crispEdges"/>`
+      + text(t, tx + 9, ty + 16.5, { f: 'mcDisplay', size: 12.5, fill: '#A3F7C6' });
+    tx += tw + 8;
+  }
+  return { theme: 'voxel', height: Math.max(ty + 24 + PAD, 150), draw: (h) => svg + blockArt(w - PAD - 46, h / 2 - 6) };
 };
 
 /* doki Client has its own look, taken from dokiclient.com: Plasma purple, its six themes, a rounded display face and Geist Pixel. */
@@ -729,7 +860,7 @@ const matrixTile = (w, phone) => {
   const name = 'Matrix Host', nx = PAD + markS + 12, nameW = measure(name, 'mxBold', size);
   let svg = matrixMark(PAD, ty - size * 0.72 / 2 - markH / 2, markS, 1)
     + text(name, nx, ty, { f: 'mxBold', size, fill: MX.accent }) + `<rect x="${n(nx)}" y="${n(ty + 7)}" width="${n(nameW)}" height="3.5" rx="1.75" fill="${MX.accent}"/>`;
-  const role = 'Chief Operating Officer', cy = ty + 28, cw = measure(role, 'mxMedium', 14) + 40;
+  const role = 'Co-founder', cy = ty + 28, cw = measure(role, 'mxMedium', 14) + 40;
   svg += `<rect x="${PAD}" y="${n(cy)}" width="${n(cw)}" height="30" rx="15" fill="#FFFFFF" fill-opacity=".04" stroke="#FFFFFF" stroke-opacity=".12"/><circle cx="${PAD + 16}" cy="${n(cy + 15)}" r="4" fill="${MX.ok}"/>`
     + text(role, PAD + 28, cy + 20, { f: 'mxMedium', size: 14, fill: MX.bone });
   const head = para('Build. Deploy. Scale.', PAD, cy + 76, leftW, { f: 'mxBold', size: phone ? 26 : 30, lh: 34, fill: MX.bone });
@@ -801,7 +932,8 @@ function strip(name, rows) {
 const cell = (w, ...tiles) => ({ w, tiles });
 
 strip('hero', [
-  [cell(584, heroTile), cell(284, proofTile, ccioTile)],
+  [cell(880, heroTile)],
+  [cell(290, dokiRustTile), cell(290, proofTile), cell(276, ccioTile)],
   AUDIENCE.map((_, i) => cell(211, audienceTile(i))),
 ]);
 strip('about', [[cell(556, aboutTile), cell(312, expertiseTile)]]);
@@ -809,7 +941,7 @@ strip('rackyard', [[cell(880, rackyardTile)]]);
 strip('matrix', [[cell(880, matrixTile)]]);
 strip('doki', [[cell(880, dokiTile)]]);
 strip('projects', [
-  [cell(434, pebbleSpaceTile), cell(434, lumoTile, auralisTile, minecraftTile)],
+  [cell(434, pebbleTile), cell(434, lumoTile, auralisTile, minecraftTile)],
   [cell(556, rackTile), cell(312, aiTile)],
 ]);
 strip('stack', [
@@ -845,7 +977,7 @@ const bullets = (a) => a.map((s) => `- ${s}`).join('\n');
 const stackText = Object.entries(STACK).map(([k, s]) => `**${k}:** ${[...s.icons.map((i) => i[1]), ...s.items].join(', ')}`).join('\n\n');
 
 const readme = `<div>
-${picture('hero', `Jlaj Jain, known online as Intruder. ${HERO_LINE} ${PROOF.map(([o, r]) => `${o}: ${r}`).join('. ')}. CCIO (Cyber Crime Intervention Officer). ${AUDIENCE.map(([h, b]) => `${h}: ${b}`).join(' ')}`)}
+${picture('hero', `Jlaj Jain, known online as Intruder. ${HERO_TITLE}. ${HERO_LINE} Shown beside an exploded rack server. ${ROLE_BADGES.map(([b]) => b).join(', ')}. doki Client is built in Rust. ${PROOF.map(([o, r]) => `${o}: ${r}`).join('. ')}. CCIO (Cyber Crime Intervention Officer). ${AUDIENCE.map(([h, b]) => `${h}: ${b}`).join(' ')}`)}
 ${LINKS.map((l) => { const p = picture(`link-${l.id}`, l.href ? l.label : `Discord: ${l.label}`, '25%'); return l.href ? `<a href="${l.href}">${p}</a>` : p; }).join('')}
 </div>
 
@@ -858,7 +990,7 @@ ${picture('about', 'About Jlaj Jain and areas of expertise. Full text at the end
 ### Projects
 
 <div>
-<a href="${RACKYARD_URL}">${picture('rackyard', 'Rackyard Information Technologies: VPS, VDS, Minecraft and Discord bot hosting. Opens rackyard.cloud.')}</a><a href="${MATRIX_URL}">${picture('matrix', 'Matrix Host: VPS, Minecraft and game server hosting in India. Jlaj is Chief Operating Officer. Opens matrixhost.in.')}</a><a href="${DOKI_URL}">${picture('doki', 'doki Client, a lightweight Minecraft launcher built in Rust. Jlaj is a core contributor. Opens dokiclient.com.')}</a>${picture('projects', 'More projects: PebbleSpace, Lumo (formerly PebbleNest), Auralis, Quantum Host, AI Infrastructure and Minecraft plugins. Full text at the end of this page.')}
+<a href="${RACKYARD_URL}">${picture('rackyard', 'Rackyard Information Technologies: VPS, VDS, Minecraft and Discord bot hosting. Opens rackyard.cloud.')}</a><a href="${DOKI_URL}">${picture('doki', 'doki Client, a lightweight Minecraft launcher built in Rust. Jlaj is a core contributor. Opens dokiclient.com.')}</a>${picture('projects', 'More projects: Pebble, Lumo (formerly PebbleNest), Auralis, Quantum Host, AI Infrastructure and Minecraft plugins. Full text at the end of this page.')}<a href="${MATRIX_URL}">${picture('matrix', 'Matrix Host: VPS, Minecraft and game server hosting in India. Jlaj is a co-founder. Opens matrixhost.in.')}</a>
 </div>
 
 ### Tech stack
@@ -878,7 +1010,7 @@ ${picture('next', `${GOALS_TITLE}, current interests, and a motto: consistency l
 
 #### About
 
-${HERO_LINE}
+**${HERO_TITLE}.** ${HERO_LINE}
 
 ${AUDIENCE.map(([h, b]) => `- **${h}:** ${b}`).join('\n')}
 
@@ -890,17 +1022,17 @@ ${ABOUT.join('\n\n')}
 
 **[Rackyard Information Technologies](${RACKYARD_URL}):** ${PROJECTS.Rackyard} Includes ${RACKYARD_TEXT}
 
-**[Matrix Host](${MATRIX_URL}) (Chief Operating Officer):** ${MATRIX_DESC} Part of Chorus Group.
-
 **[doki Client](${DOKI_URL}) (core contributor):** ${DOKI}
 
-${['PebbleSpace', 'Lumo', 'Auralis'].map((k) => `**${k}:** ${PROJECTS[k]}`).join('\n\n')}
+${['Pebble', 'Lumo', 'Auralis'].map((k) => `**${k}:** ${PROJECTS[k]}`).join('\n\n')}
 
 **Quantum Host:** ${PROJECTS['Quantum Host']} Includes ${HOSTING.join(', ')}.
 
 **AI Infrastructure:** ${PROJECTS['AI Infrastructure']} Includes ${AI_SYSTEMS.join(', ')}.
 
 **Minecraft plugins:** ${PROJECTS.Minecraft}
+
+**[Matrix Host](${MATRIX_URL}) (co-founder):** ${MATRIX_DESC} Part of Chorus Group.
 
 #### Tech stack
 
