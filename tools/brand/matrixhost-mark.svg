@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 280">
+  <!-- Matrix Host mark, from matrixhost.in. Used on the Matrix Host tile. -->
+  <path d="M87.5 1.5 L0 207 L60 207 L87 145.5 L146 279.5 L178.5 208.5 Z"/>
+  <path d="M210 0.5 L300 207 L236 207 L177.5 76.5 Z" fill-opacity="0.62"/>
+</svg>
